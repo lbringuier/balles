@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<title>Balles de jonglage : commande</title>
+<style>
+  :root { --bg:#0e1116; --card:#181d25; --line:#2a3240; --txt:#eef1f6; --dim:#97a1b2; --acc:#ff8a1f; --ok:#3ddc84; --bad:#ff5d5d; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--txt); font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  body { padding:12px 12px calc(40px + env(safe-area-inset-bottom)); max-width:560px; margin:0 auto; }
+  h1 { font-size:18px; margin:4px 2px 10px; display:flex; align-items:center; gap:8px; }
+  h2 { font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); margin:0 0 8px; font-weight:600; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:12px; }
+  button { font:inherit; color:var(--txt); background:#222a36; border:1px solid var(--line); border-radius:12px; padding:12px 10px; min-height:48px; cursor:pointer; }
+  button:active { transform:scale(.98); }
+  button:disabled { opacity:.35; cursor:default; }
+  button.main { background:var(--acc); color:#1a0f00; border-color:var(--acc); font-weight:700; }
+  button.on { outline:3px solid var(--acc); outline-offset:-1px; background:#2c2217; }
+  button.danger { background:#3a1717; border-color:#7a2a2a; }
+  button.danger.arm { background:var(--bad); color:#210000; font-weight:700; }
+  .grid { display:grid; gap:8px; }
+  .g2 { grid-template-columns:1fr 1fr; } .g3 { grid-template-columns:repeat(3,1fr); } .g4 { grid-template-columns:repeat(4,1fr); }
+  .status { display:flex; align-items:center; gap:10px; }
+  .dot { width:12px; height:12px; border-radius:50%; background:#555; flex:none; }
+  .dot.ok { background:var(--ok); box-shadow:0 0 8px var(--ok); } .dot.wait { background:var(--acc); }
+  .grow { flex:1; min-width:0; } .small { font-size:13px; color:var(--dim); }
+  .ball { display:flex; align-items:center; gap:10px; padding:8px 4px; border-top:1px solid var(--line); }
+  .ball:first-of-type { border-top:0; }
+  .ball input { width:22px; height:22px; accent-color:var(--acc); flex:none; }
+  .ball .nm { font-weight:600; } .ball button { min-height:40px; padding:6px 12px; }
+  .bars { display:inline-flex; gap:2px; align-items:flex-end; height:14px; vertical-align:middle; margin-left:6px; }
+  .bars i { width:4px; background:#394253; border-radius:1px; } .bars i.f { background:var(--ok); }
+  .chip { height:46px; padding:0; border:2px solid transparent; position:relative; overflow:hidden; font-size:13px; font-weight:600; text-shadow:0 1px 3px #000c; }
+  .chip.on { border-color:#fff; outline:none; }
+  .banner { border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:14px; }
+  .banner.info { background:#1b2a3d; border:1px solid #2f4a6e; } .banner.warn { background:#3a2c12; border:1px solid #7a5a1f; }
+  #toast { position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:#000d; border:1px solid var(--line); padding:10px 16px; border-radius:20px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; max-width:92vw; text-align:center; z-index:9; }
+  #toast.show { opacity:1; } #toast.err { border-color:var(--bad); color:#ffc9c9; }
+  .hide { display:none !important; }
+  details { margin-top:6px; } summary { color:var(--dim); font-size:13px; cursor:pointer; }
+  code { background:#0004; padding:1px 5px; border-radius:4px; }
+</style>
+</head>
+<body>
+<h1>⚪ Balles de jonglage <span class="small" id="ver">V38</span></h1>
+
+<div id="unsupported" class="banner warn hide">
+  Cette page doit être ouverte dans <b>Chrome sur Android</b>, à une adresse <b>https://</b> (le Bluetooth du navigateur n'existe pas ailleurs). Safari sur iPhone ne le permet pas.
+</div>
+
+<div class="card">
+  <div class="status">
+    <div class="dot" id="dot"></div>
+    <div class="grow"><div id="stTxt"><b>Pas connecté</b></div><div class="small" id="stSub">Allume les balles, puis appuie sur « Se connecter » et choisis n'importe quelle balle de la liste.</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:10px">
+    <button class="main" id="bConnect">Se connecter</button>
+    <button id="bDisc" class="hide">Se déconnecter</button>
+  </div>
+</div>
+
+<div id="banner"></div>
+
+<div id="ui" class="hide">
+
+  <div class="card">
+    <h2>Balles à portée</h2>
+    <div id="balls"></div>
+    <div class="small" id="ballsHint" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <h2 id="animTitle">Animation</h2>
+    <div class="grid g2" id="anims"></div>
+  </div>
+
+  <div class="card">
+    <h2>Couleurs</h2>
+    <div class="grid g3" id="pals"></div>
+  </div>
+
+  <div class="card">
+    <h2>Luminosité</h2>
+    <div class="grid g3" id="bris"></div>
+  </div>
+
+  <div class="card">
+    <h2>Jeux</h2>
+    <div class="grid g2">
+      <button class="main" id="bG">Jeu 6-7</button>
+      <button class="main" id="bR">Réflexe</button>
+    </div>
+    <div class="small" style="margin-top:8px"><b>6-7</b> : la balle à laquelle tu es connecté devient la balle témoin ; il faut 4 autres balles allumées à portée (2 équipes de 2).<br><b>Réflexe</b> : 5 balles, posées immobiles ; le téléphone est déconnecté pendant la manche (pour libérer la radio), reconnecte-toi après.</div>
+    <div class="grid" style="margin-top:12px">
+      <button id="bBolas">Mode bolas : coche 2 balles ci-dessus</button>
+      <button id="bBolasOff" class="hide">Quitter le mode bolas</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Autres</h2>
+    <div class="grid g2">
+      <button id="bJoin" class="hide">Rejoindre le groupe</button>
+      <button id="bOff" class="danger">Éteindre toutes les balles</button>
+    </div>
+  </div>
+</div>
+
+<details class="card">
+  <summary>Aide</summary>
+  <p class="small">Chaque balle accepte un téléphone à la fois et relaie tes ordres aux autres par radio, comme un appui sur un bouton. Les boutons des balles marchent toujours. Si un ordre est refusé, une bulle t'explique pourquoi.</p>
+  <p class="small">Pas de liste de balles ? Vérifie que le Bluetooth et la localisation du téléphone sont activés (Android en a besoin pour chercher), et que Chrome a le droit de chercher les appareils à proximité.</p>
+  <p class="small">Sans cette page, une appli comme <i>nRF Connect</i> peut aussi envoyer des commandes : service UART, écrire par exemple <code>A4</code> suivi d'un retour à la ligne.</p>
+</details>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+// ---------- réglages de l'affichage (à adapter si les modes changent dans le croquis) ----------
+const ANIMS = ["Main / air", "Réception", "Gravité", "Parabole", "Flamme", "Strobe", "Couleur fixe"];
+const ANIMS_BOLAS = ["Tricolore", "Feu", "Arc-en-ciel"];
+const PALS = [
+  { n: "Arc-en-ciel", g: "linear-gradient(90deg,#ff2d2d,#ffb000,#33e05a,#2aa8ff,#9b4dff)" },
+  { n: "Chaude",      g: "linear-gradient(90deg,#b00000,#ff4d00,#ffb400)" },
+  { n: "Verte",       g: "linear-gradient(90deg,#0b7a3a,#2be36a,#b9ff4d)" },
+  { n: "Froide",      g: "linear-gradient(90deg,#0a2fb5,#1ea0ff,#8ff5ff)" },
+  { n: "Violette",    g: "linear-gradient(90deg,#5a1cd1,#c13cff,#ff4da6)" }
+];
+const BRIS = ["Faible", "Moyenne", "Forte"];
+
+// ---------- Bluetooth (service UART de Nordic) ----------
+const NUS = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+const RXC = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";   // téléphone -> balle
+const TXC = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";   // balle -> téléphone
+const $ = (id) => document.getElementById(id);
+const enc = new TextEncoder(), dec = new TextDecoder();
+let dev = null, rx = null, tx = null, buf = "", connected = false, expectKick = false, userDisc = false, retried = false;
+let me = null;                      // { id, anim, pal, bri, flags, nAnims }
+const peers = new Map();            // id -> { solo, rssi, seen }
+const picked = new Set();           // balles cochées pour le mode bolas
+let writeChain = Promise.resolve();
+let offArmed = 0;
+
+function toast(msg, err) {
+  const t = $("toast"); t.textContent = msg; t.className = "show" + (err ? " err" : "");
+  clearTimeout(toast.k); toast.k = setTimeout(() => (t.className = ""), err ? 3800 : 1600);
+}
+function setStatus(kind, title, sub) {
+  $("dot").className = "dot " + kind; $("stTxt").innerHTML = "<b>" + title + "</b>"; $("stSub").textContent = sub || "";
+}
+function banner(html, cls) { $("banner").innerHTML = html ? '<div class="banner ' + (cls || "info") + '">' + html + "</div>" : ""; }
+
+function send(cmd) {
+  if (!rx) return Promise.resolve();
+  writeChain = writeChain.then(() => rx.writeValueWithoutResponse(enc.encode(cmd + "\n"))).catch((e) => { toast("Envoi impossible : " + e.message, true); });
+  return writeChain;
+}
+
+async function attach(d) {
+  dev = d; userDisc = false;
+  d.removeEventListener("gattserverdisconnected", onDisc);
+  d.addEventListener("gattserverdisconnected", onDisc);
+  setStatus("wait", "Connexion…", d.name || "");
+  const server = await d.gatt.connect();
+  const svc = await server.getPrimaryService(NUS);
+  rx = await svc.getCharacteristic(RXC);
+  tx = await svc.getCharacteristic(TXC);
+  tx.addEventListener("characteristicvaluechanged", onData);
+  await tx.startNotifications();
+  connected = true; retried = false; buf = ""; me = null; peers.clear(); picked.clear();
+  setStatus("ok", "Connecté à " + (d.name || "une balle"), "Les ordres passent par cette balle.");
+  $("bConnect").classList.add("hide"); $("bDisc").classList.remove("hide"); $("ui").classList.remove("hide");
+  banner("");
+  await send("?");
+}
+
+async function connectClick() {
+  if (!navigator.bluetooth) { $("unsupported").classList.remove("hide"); return; }
+  try {
+    const d = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: "Balle" }], optionalServices: [NUS] });
+    await attach(d);
+  } catch (e) {
+    if (e && e.name === "NotFoundError") { setStatus("", "Pas connecté", "Aucune balle choisie."); return; }
+    setStatus("", "Connexion impossible", (e && e.message) || String(e));
+    toast("Connexion impossible : " + ((e && e.message) || e), true);
+  }
+}
+
+function onDisc() {
+  connected = false; rx = tx = null;
+  $("bConnect").classList.remove("hide"); $("bDisc").classList.add("hide"); $("bConnect").textContent = "Se reconnecter";
+  if (userDisc) { setStatus("", "Déconnecté", ""); $("ui").classList.add("hide"); return; }
+  if (expectKick) {
+    expectKick = false;
+    setStatus("", "Déconnecté (manche de réflexe)", "Reconnecte-toi une fois la manche terminée.");
+    banner("🏁 Manche de réflexe en cours. Le téléphone est déconnecté pour libérer la radio ; reconnecte-toi à la fin.", "info");
+    $("ui").classList.add("hide");
+    return;
+  }
+  if (!retried && dev) {                    // coupure inattendue : une tentative automatique
+    retried = true; setStatus("wait", "Reconnexion…", "");
+    setTimeout(async () => { try { await attach(dev); } catch (e) { setStatus("", "Déconnecté", "La balle est hors de portée ou éteinte."); $("ui").classList.add("hide"); } }, 800);
+    return;
+  }
+  setStatus("", "Déconnecté", "La balle est hors de portée ou éteinte."); $("ui").classList.add("hide");
+}
+
+function onData(ev) {
+  buf += dec.decode(ev.target.value);
+  let k;
+  while ((k = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, k).trim(); buf = buf.slice(k + 1); if (line) handle(line); }
+}
+const ERR = {
+  busy: "Une partie est en cours : attends la fin.",
+  arg: "Valeur refusée.",
+  peer: "Cette balle n'est plus entendue : vérifie qu'elle est allumée.",
+  bolas: "Impossible pendant le mode bolas.",
+  nobolas: "Pas en mode bolas.",
+  off: "Cette fonction est désactivée dans le croquis.",
+  cmd: "Commande inconnue (croquis plus ancien ?)."
+};
+function handle(l) {
+  const c = l[0];
+  if (c === "S") {
+    const p = l.slice(1).split(",");
+    me = { id: p[0], anim: +p[1], pal: +p[2], bri: +p[3], flags: parseInt(p[4], 16) || 0, nAnims: +p[5] || ANIMS.length };
+    const now = Date.now();
+    for (const [id, v] of peers) if (now - v.seen > 3500) peers.delete(id);
+    render();
+  } else if (c === "P") {
+    const p = l.slice(1).split(",");
+    peers.set(p[0], { solo: p[1] === "1", rssi: -(+p[2]), seen: Date.now() });
+    render();
+  } else if (c === "O") {
+    /* accepté */
+  } else if (c === "!") {
+    const code = l.slice(1);
+    if (code.startsWith("need4")) toast("Il faut 4 autres balles allumées à portée (j'en entends " + (code.split(",")[1] || "?") + ").", true);
+    else toast(ERR[code] || "Refusé : " + code, true);
+  }
+}
+
+// ---------- affichage ----------
+function bars(rssi) { const n = rssi > -60 ? 4 : rssi > -70 ? 3 : rssi > -80 ? 2 : 1; let h = ""; for (let i = 1; i <= 4; i++) h += '<i class="' + (i <= n ? "f" : "") + '" style="height:' + (4 + i * 3) + 'px"></i>'; return '<span class="bars">' + h + "</span>"; }
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+
+let lastKey = "", rafId = 0;
+function render() { if (!rafId) rafId = setTimeout(() => { rafId = 0; draw(); }, 30); }   // regroupe les mises à jour
+function lvl(r) { return r > -60 ? 4 : r > -70 ? 3 : r > -80 ? 2 : 1; }
+function draw() {
+  if (!me) return;
+  // on ne reconstruit l'écran que si quelque chose a changé (sinon un appui peut tomber pendant la reconstruction)
+  const key = JSON.stringify([me, [...peers.entries()].sort().map(([i, v]) => [i, v.solo, lvl(v.rssi)]), [...picked].sort(), expectKick]);
+  if (key === lastKey) return;
+  lastKey = key;
+  const inBolas = !!(me.flags & 2), inGame = !!(me.flags & 12), solo = !!(me.flags & 1);
+  // balles
+  const box = $("balls"); box.innerHTML = "";
+  const rows = [{ id: me.id, self: true }].concat([...peers.entries()].sort().map(([id, v]) => ({ id, v })));
+  for (const r of rows) {
+    const d = el("div", "ball");
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = picked.has(r.id); cb.disabled = inBolas || inGame;
+    cb.onchange = () => { if (cb.checked) { if (picked.size >= 2) { cb.checked = false; toast("Deux balles seulement.", true); return; } picked.add(r.id); } else picked.delete(r.id); render(); };
+    d.appendChild(cb);
+    const nm = el("div", "grow", '<span class="nm">Balle ' + r.id + "</span>" + (r.self ? ' <span class="small">(connectée)</span>' : bars(r.v.rssi) + (r.v.solo ? ' <span class="small">désynchronisée</span>' : "")));
+    d.appendChild(nm);
+    const bt = el("button", "", "Repérer"); bt.onclick = () => { send("I" + r.id); toast("La balle " + r.id + " clignote en blanc"); }; bt.disabled = inGame;
+    d.appendChild(bt); box.appendChild(d);
+  }
+  $("ballsHint").textContent = peers.size + " autre(s) balle(s) entendue(s)" + (inBolas ? " dans le mode bolas" : "") + ". « Repérer » fait clignoter la balle 3 fois en blanc.";
+  // animations
+  const list = inBolas ? ANIMS_BOLAS : ANIMS.slice(0, me.nAnims);
+  $("animTitle").textContent = inBolas ? "Animation (mode bolas)" : "Animation";
+  const an = $("anims"); an.innerHTML = "";
+  list.forEach((n, i) => { const b = el("button", me.anim === i ? "on" : "", n); b.onclick = () => { me.anim = i; send("A" + i); render(); }; b.disabled = inGame; an.appendChild(b); });
+  const pa = $("pals"); pa.innerHTML = "";
+  PALS.forEach((p, i) => { const b = el("button", "chip" + (me.pal === i ? " on" : ""), p.n); b.style.background = p.g; b.onclick = () => { me.pal = i; send("P" + i); render(); }; b.disabled = inGame; pa.appendChild(b); });
+  const br = $("bris"); br.innerHTML = "";
+  BRIS.forEach((n, i) => { const b = el("button", me.bri === i ? "on" : "", n); b.onclick = () => { me.bri = i; send("L" + i); render(); }; b.disabled = inGame; br.appendChild(b); });
+  // jeux
+  $("bG").disabled = inBolas || inGame || peers.size !== 4;
+  $("bR").disabled = inBolas || inGame || peers.size !== 4;
+  const nb = picked.size;
+  $("bBolas").classList.toggle("hide", inBolas);
+  $("bBolasOff").classList.toggle("hide", !inBolas);
+  $("bBolas").disabled = nb !== 2 || inGame;
+  $("bBolas").textContent = nb === 2 ? "Lancer le mode bolas avec ces 2 balles" : "Mode bolas : coche 2 balles dans la liste (" + nb + "/2)";
+  $("bJoin").classList.toggle("hide", !solo);
+  if (inGame) banner(me.flags & 8 ? "Manche de réflexe en cours." : "Partie de 6-7 en cours : les réglages reviennent à la fin.", "info");
+  else if (inBolas) banner("Cette balle est en mode bolas avec sa voisine : les réglages ci-dessous ne concernent que les 2 balles bolas.", "info");
+  else if (solo) banner("Cette balle est désynchronisée : tes réglages ne concernent qu'elle. « Rejoindre le groupe » la remet avec les autres.", "warn");
+  else if (!expectKick) banner("");
+}
+
+// ---------- boutons ----------
+$("bConnect").onclick = connectClick;
+$("bDisc").onclick = () => { userDisc = true; if (dev && dev.gatt.connected) dev.gatt.disconnect(); };
+$("bG").onclick = () => { send("G"); };
+$("bR").onclick = () => { expectKick = true; send("R"); setTimeout(() => { if (connected && me && !(me.flags & 8)) expectKick = false; }, 3000); };
+$("bBolas").onclick = () => { const ids = [...picked]; if (ids.length === 2) { send("B" + ids[0] + ids[1]); picked.clear(); toast("Mode bolas : ordre envoyé (≈ 3 s)"); } };
+$("bBolasOff").onclick = () => { send("E"); toast("Retour au jonglage (≈ 3 s)"); };
+$("bJoin").onclick = () => { send("J"); };
+$("bOff").onclick = () => {
+  const b = $("bOff");
+  if (!offArmed) { offArmed = 1; b.classList.add("arm"); b.textContent = "Confirmer : éteindre tout"; setTimeout(() => { offArmed = 0; b.classList.remove("arm"); b.textContent = "Éteindre toutes les balles"; }, 4000); return; }
+  offArmed = 0; b.classList.remove("arm"); b.textContent = "Éteindre toutes les balles";
+  userDisc = true; send("Z"); toast("Extinction envoyée");
+};
+
+// ---------- au chargement ----------
+if (!navigator.bluetooth) $("unsupported").classList.remove("hide");
+// Reconnexion directe à une balle déjà autorisée (si Chrome le permet) : un seul essai par balle connue, sans fenêtre de choix
+(async function auto() {
+  try {
+    if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return;
+    const ds = (await navigator.bluetooth.getDevices()).filter((d) => d.name && d.name.startsWith("Balle"));
+    for (const d of ds) {
+      try {
+        setStatus("wait", "Reconnexion à " + d.name + "…", "");
+        await Promise.race([attach(d), new Promise((_, rej) => setTimeout(() => rej(new Error("délai")), 7000))]);
+        return;
+      } catch (e) { try { d.gatt.disconnect(); } catch (_) {} }
+    }
+    setStatus("", "Pas connecté", "Allume les balles, puis appuie sur « Se connecter » et choisis n'importe quelle balle de la liste.");
+  } catch (e) { /* pas de reconnexion automatique : le bouton suffit */ }
+})();
+</script>
+</body>
+</html>
