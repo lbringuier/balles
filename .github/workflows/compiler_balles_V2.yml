@@ -1,0 +1,92 @@
+# Compile le croquis balle_gravite_V<N>.ino le plus recent du depot pour la XIAO nRF52840 Sense,
+# publie le .uf2 (page Releases) et ecrit le journal dans journal/dernier_journal.txt
+name: Compiler les balles V2
+
+on:
+  push:
+    paths:
+      - '**/balle_gravite_V*.ino'
+      - '.github/workflows/compiler_balles_V2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  compiler:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Recuperer le depot
+        uses: actions/checkout@v4
+
+      - name: Trouver le croquis le plus recent
+        id: croquis
+        run: |
+          {
+            f=$(find . -name 'balle_gravite_V*.ino' -not -path './build/*' | sed -E 's#.*_V([0-9]+)\.ino$#\1 &#' | sort -n | tail -1 | cut -d' ' -f2-)
+            if [ -z "$f" ]; then echo "Aucun fichier balle_gravite_V<numero>.ino dans le depot"; exit 1; fi
+            nom=$(basename "$f" .ino)
+            echo "Croquis : $f"
+            echo "nom=$nom" >> "$GITHUB_OUTPUT"
+            mkdir -p "build/$nom"
+            cp "$f" "build/$nom/$nom.ino"
+          } 2>&1 | tee -a journal.log
+
+      - name: Installer arduino-cli
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Installer la carte Seeed XIAO nRF52840 et les bibliotheques
+        run: |
+          {
+            pip3 install --user adafruit-nrfutil || true
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+            arduino-cli config init --overwrite
+            arduino-cli config add board_manager.additional_urls https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json
+            arduino-cli core update-index
+            arduino-cli core install Seeeduino:nrf52
+            arduino-cli lib install "Adafruit DotStar" "Adafruit TinyUSB Library" "Adafruit SPIFlash" "SdFat - Adafruit Fork"
+            arduino-cli core list
+            arduino-cli lib list
+          } 2>&1 | tee -a journal.log
+
+      - name: Compiler
+        run: |
+          {
+            mkdir -p sortie
+            arduino-cli compile --fqbn Seeeduino:nrf52:xiaonRF52840Sense --warnings none --output-dir sortie "build/${{ steps.croquis.outputs.nom }}"
+            ls -la sortie
+          } 2>&1 | tee -a journal.log
+
+      - name: Fabriquer le fichier uf2
+        run: |
+          {
+            ls -la sortie
+            hex=$(ls sortie/*.hex | grep -v with_bootloader | head -1)
+            echo "Fichier hex : $hex"
+            curl -sSL -o uf2conv.py https://raw.githubusercontent.com/microsoft/uf2/master/utils/uf2conv.py
+            python3 uf2conv.py -c -f 0xADA52840 -o "${{ steps.croquis.outputs.nom }}.uf2" "$hex"
+            ls -la ./*.uf2
+          } 2>&1 | tee -a journal.log
+
+      - name: Publier le uf2 (page Releases)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: fw-${{ steps.croquis.outputs.nom }}
+          name: ${{ steps.croquis.outputs.nom }}
+          body: "Firmware compile automatiquement. Double-clic sur RESET de la carte, puis copier ce fichier uf2 sur le lecteur qui apparait."
+          files: ${{ steps.croquis.outputs.nom }}.uf2
+
+      - name: Ecrire le journal dans le depot
+        if: always()
+        run: |
+          mkdir -p journal
+          { date; echo "Resultat des etapes precedentes : ${{ job.status }}"; tail -n 400 journal.log; } > journal/dernier_journal.txt || true
+          git config user.name "compilation-auto"
+          git config user.email "compilation-auto@users.noreply.github.com"
+          git add journal/dernier_journal.txt
+          git commit -m "Journal de compilation" || true
+          git pull --rebase origin main || true
+          git push || true
