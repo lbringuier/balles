@@ -1,0 +1,79 @@
+# Compile automatiquement le croquis balle_gravite_V<N>.ino le plus récent du dépôt
+# et publie le fichier .uf2 prêt à copier sur la carte (page « Releases » du dépôt).
+name: Compiler les balles
+
+on:
+  push:
+    paths:
+      - '**/balle_gravite_V*.ino'
+      - '.github/workflows/compiler_balles_V1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  compiler:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Trouver le croquis le plus récent
+        id: croquis
+        run: |
+          set -e
+          f=$(find . -name 'balle_gravite_V*.ino' -not -path './build/*' | sed -E 's#.*_V([0-9]+)\.ino$#\1 &#' | sort -n | tail -1 | cut -d' ' -f2-)
+          if [ -z "$f" ]; then echo "Aucun fichier balle_gravite_V<numéro>.ino dans le dépôt" ; exit 1; fi
+          nom=$(basename "$f" .ino)
+          echo "Croquis : $f"
+          echo "fichier=$f" >> "$GITHUB_OUTPUT"
+          echo "nom=$nom" >> "$GITHUB_OUTPUT"
+          mkdir -p "build/$nom"
+          cp "$f" "build/$nom/$nom.ino"
+
+      - name: Installer arduino-cli
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Installer la carte « Seeed XIAO nRF52840 » et les bibliothèques
+        run: |
+          set -e
+          arduino-cli config init --overwrite
+          arduino-cli config add board_manager.additional_urls https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json
+          arduino-cli core update-index
+          arduino-cli core install Seeeduino:nrf52
+          arduino-cli lib install "Adafruit DotStar" "Adafruit TinyUSB Library" "Adafruit SPIFlash" "SdFat - Adafruit Fork"
+
+      - name: Compiler
+        run: |
+          set -o pipefail
+          mkdir -p sortie
+          arduino-cli compile --fqbn Seeeduino:nrf52:xiaonRF52840Sense --warnings none --output-dir sortie "build/${{ steps.croquis.outputs.nom }}" 2>&1 | tee compilation.log
+          ls -la sortie
+
+      - name: Fabriquer le fichier .uf2
+        run: |
+          set -e
+          hex=$(ls sortie/*.hex | grep -v with_bootloader | head -1)
+          echo "Fichier hex : $hex"
+          curl -sSL -o uf2conv.py https://raw.githubusercontent.com/microsoft/uf2/master/utils/uf2conv.py
+          python3 uf2conv.py -c -f 0xADA52840 -o "${{ steps.croquis.outputs.nom }}.uf2" "$hex"
+          ls -la *.uf2
+
+      - name: Publier le .uf2 (page Releases)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: fw-${{ steps.croquis.outputs.nom }}
+          name: ${{ steps.croquis.outputs.nom }}
+          body: "Firmware compilé automatiquement. Double-clic sur RESET de la carte, puis copier ce fichier .uf2 sur le lecteur qui apparaît."
+          files: |
+            ${{ steps.croquis.outputs.nom }}.uf2
+            sortie/*.zip
+
+      - name: Résumé des erreurs (si échec)
+        if: failure()
+        run: |
+          echo '### Erreurs de compilation' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          grep -E "error|Error|fatal" compilation.log | head -30 >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
