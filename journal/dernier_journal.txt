@@ -1,0 +1,402 @@
+Thu Dec 24 20:14:13 UTC 2026
+Resultat des etapes precedentes : failure
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdCard.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:33,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SpiDriver/SdSpiLibDriver.h:50:13: error: redefinition of 'void SdSpiArduinoDriver::end()'
+   50 | inline void SdSpiArduinoDriver::end() { m_spi->end(); }
+      |             ^~~~~~~~~~~~~~~~~~
+In file included from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/../SpiDriver/SdSpiArduinoDriver.h:92,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/../SpiDriver/SdSpiDriver.h:146,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/SdSpiCard.h:35,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/SdCard.h:28,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/../common/FsBlockDevice.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatFormatter.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatLib.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/../SpiDriver/SdSpiLibDriver.h:49:13: note: 'void SdSpiArduinoDriver::end()' previously defined here
+   49 | inline void SdSpiArduinoDriver::end() {
+      |             ^~~~~~~~~~~~~~~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SpiDriver/SdSpiArduinoDriver.h:93,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SpiDriver/SdSpiDriver.h:150,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SdSpiCard.h:36,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdCard.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:33,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SpiDriver/SdSpiLibDriver.h:52:13: error: redefinition of 'void SdSpiArduinoDriver::deactivate()'
+   52 | inline void SdSpiArduinoDriver::deactivate() { m_spi->endTransaction(); }
+      |             ^~~~~~~~~~~~~~~~~~
+In file included from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/../SpiDriver/SdSpiArduinoDriver.h:92,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/../SpiDriver/SdSpiDriver.h:146,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/SdSpiCard.h:35,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/SdCard.h:28,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/../common/FsBlockDevice.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatFormatter.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatLib.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/../SpiDriver/SdSpiLibDriver.h:53:13: note: 'void SdSpiArduinoDriver::deactivate()' previously defined here
+   53 | inline void SdSpiArduinoDriver::deactivate() {
+      |             ^~~~~~~~~~~~~~~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SpiDriver/SdSpiArduinoDriver.h:93,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SpiDriver/SdSpiDriver.h:150,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SdSpiCard.h:36,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdCard.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:33,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SpiDriver/SdSpiLibDriver.h:54:16: error: redefinition of 'uint8_t SdSpiArduinoDriver::receive()'
+   54 | inline uint8_t SdSpiArduinoDriver::receive() { return m_spi->transfer(0XFF); }
+      |                ^~~~~~~~~~~~~~~~~~
+In file included from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/../SpiDriver/SdSpiArduinoDriver.h:92,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/../SpiDriver/SdSpiDriver.h:146,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/SdSpiCard.h:35,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/SdCard.h:28,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/../common/FsBlockDevice.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatFormatter.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatLib.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/../SpiDriver/SdSpiLibDriver.h:57:16: note: 'uint8_t SdSpiArduinoDriver::receive()' previously defined here
+   57 | inline uint8_t SdSpiArduinoDriver::receive() {
+      |                ^~~~~~~~~~~~~~~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SpiDriver/SdSpiArduinoDriver.h:93,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SpiDriver/SdSpiDriver.h:150,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SdSpiCard.h:36,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdCard.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:33,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SpiDriver/SdSpiLibDriver.h:56:16: error: redefinition of 'uint8_t SdSpiArduinoDriver::receive(uint8_t*, size_t)'
+   56 | inline uint8_t SdSpiArduinoDriver::receive(uint8_t* buf, size_t count) {
+      |                ^~~~~~~~~~~~~~~~~~
+In file included from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/../SpiDriver/SdSpiArduinoDriver.h:92,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/../SpiDriver/SdSpiDriver.h:146,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/SdSpiCard.h:35,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/SdCard.h:28,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/../common/FsBlockDevice.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatFormatter.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatLib.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/../SpiDriver/SdSpiLibDriver.h:61:16: note: 'uint8_t SdSpiArduinoDriver::receive(uint8_t*, size_t)' previously defined here
+   61 | inline uint8_t SdSpiArduinoDriver::receive(uint8_t* buf, size_t count) {
+      |                ^~~~~~~~~~~~~~~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SpiDriver/SdSpiArduinoDriver.h:93,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SpiDriver/SdSpiDriver.h:150,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SdSpiCard.h:36,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdCard.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:33,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SpiDriver/SdSpiLibDriver.h:81:13: error: redefinition of 'void SdSpiArduinoDriver::send(uint8_t)'
+   81 | inline void SdSpiArduinoDriver::send(uint8_t data) { m_spi->transfer(data); }
+      |             ^~~~~~~~~~~~~~~~~~
+In file included from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/../SpiDriver/SdSpiArduinoDriver.h:92,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/../SpiDriver/SdSpiDriver.h:146,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/SdSpiCard.h:35,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/SdCard.h:28,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/../common/FsBlockDevice.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatFormatter.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatLib.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/../SpiDriver/SdSpiLibDriver.h:73:13: note: 'void SdSpiArduinoDriver::send(uint8_t)' previously defined here
+   73 | inline void SdSpiArduinoDriver::send(uint8_t data) {
+      |             ^~~~~~~~~~~~~~~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SpiDriver/SdSpiArduinoDriver.h:93,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SpiDriver/SdSpiDriver.h:150,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SdSpiCard.h:36,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdCard.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:33,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SpiDriver/SdSpiLibDriver.h:83:13: error: redefinition of 'void SdSpiArduinoDriver::send(const uint8_t*, size_t)'
+   83 | inline void SdSpiArduinoDriver::send(const uint8_t* buf, size_t count) {
+      |             ^~~~~~~~~~~~~~~~~~
+In file included from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/../SpiDriver/SdSpiArduinoDriver.h:92,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/../SpiDriver/SdSpiDriver.h:146,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/SdSpiCard.h:35,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/SdCard.h:28,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/../common/FsBlockDevice.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatFormatter.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatLib.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/../SpiDriver/SdSpiLibDriver.h:77:13: note: 'void SdSpiArduinoDriver::send(const uint8_t*, size_t)' previously defined here
+   77 | inline void SdSpiArduinoDriver::send(const uint8_t* buf, size_t count) {
+      |             ^~~~~~~~~~~~~~~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdCard.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:33,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdSpiCard/SdSpiCard.h:73:7: error: using typedef-name 'SdSpiCard' after 'class'
+   73 | class SdSpiCard : public FsBlockDeviceInterface {
+      |       ^~~~~~~~~
+In file included from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/SdCard.h:28,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/../common/FsBlockDevice.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatFormatter.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatLib.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/SdSpiCard.h:449:26: note: 'SdSpiCard' has a previous declaration here
+  449 | typedef DedicatedSpiCard SdSpiCard;
+      |                          ^~~~~~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:33,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdCard.h:36:7: error: redefinition of 'class SdioConfig'
+   36 | class SdioConfig {};
+      |       ^~~~~~~~~~
+In file included from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/SdCard.h:27,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/../common/FsBlockDevice.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatFormatter.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatLib.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/SdioCard.h:36:7: note: previous definition of 'class SdioConfig'
+   36 | class SdioConfig {
+      |       ^~~~~~~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:33,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdCard.h:51:13: error: redefinition of 'bool isSpi(SdSpiConfig)'
+   51 | inline bool isSpi(SdSpiConfig cfg) {
+      |             ^~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/../common/FsBlockDevice.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatFormatter.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatLib.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/SdCard.h:39:13: note: 'bool isSpi(SdSpiConfig)' previously defined here
+   39 | inline bool isSpi(SdSpiConfig cfg) {(void)cfg; return true;}
+      |             ^~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:33,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdCard.h:60:13: error: redefinition of 'bool isSpi(SdioConfig)'
+   60 | inline bool isSpi(SdioConfig cfg) {
+      |             ^~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/../common/FsBlockDevice.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatFormatter.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatLib.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/SdCard.h:45:13: note: 'bool isSpi(SdioConfig)' previously defined here
+   45 | inline bool isSpi(SdioConfig cfg) {(void)cfg; return false;}
+      |             ^~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:33,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdCard/SdCard.h:68:7: error: redefinition of 'class SdCardFactory'
+   68 | class SdCardFactory {
+      |       ^~~~~~~~~~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/../common/FsBlockDevice.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatFormatter.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/ExFatLib/ExFatLib.h:26,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdCard/SdCard.h:50:7: note: previous definition of 'class SdCardFactory'
+   50 | class SdCardFactory {
+      |       ^~~~~~~~~~~~~
+In file included from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/FsLib/FsLib.h:31,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdFat.h:35,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:696:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/FsLib/FsVolume.h:40:7: error: redefinition of 'class FsVolume'
+   40 | class FsVolume {
+      |       ^~~~~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/FsLib/FsFile.h:33,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/FsLib/FsLib.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:32,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/FsLib/FsVolume.h:39:7: note: previous definition of 'class FsVolume'
+   39 | class FsVolume {
+      |       ^~~~~~~~
+In file included from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/FsLib/FsLib.h:32,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdFat.h:35,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:696:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/FsLib/FsFile.h:38:7: error: redefinition of 'class FsBaseFile'
+   38 | class FsBaseFile {
+      |       ^~~~~~~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/FsLib/FsLib.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:32,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/FsLib/FsFile.h:38:7: note: previous definition of 'class FsBaseFile'
+   38 | class FsBaseFile {
+      |       ^~~~~~~~~~
+In file included from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/FsLib/FsLib.h:32,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdFat.h:35,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:696:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/FsLib/FsFile.h:845:7: error: redefinition of 'class FsFile'
+  845 | class FsFile : public StreamFile<FsBaseFile, uint64_t> {
+      |       ^~~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/FsLib/FsLib.h:30,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:32,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/FsLib/FsFile.h:916:7: note: previous definition of 'class FsFile'
+  916 | class FsFile : public StreamFile<FsBaseFile, uint64_t> {
+      |       ^~~~~~
+In file included from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/FsLib/FsLib.h:33,
+                 from /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdFat.h:35,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:696:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/FsLib/FsFormatter.h:33:7: error: redefinition of 'class FsFormatter'
+   33 | class FsFormatter {
+      |       ^~~~~~~~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/FsLib/FsLib.h:31,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:32,
+                 from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/FsLib/FsFormatter.h:32:7: note: previous definition of 'class FsFormatter'
+   32 | class FsFormatter {
+      |       ^~~~~~~~~~~
+In file included from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:696:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdFat.h:50:7: error: redefinition of 'class SdBase<Vol, Fmt>'
+   50 | class SdBase : public Vol {
+      |       ^~~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:49:7: note: previous definition of 'class SdBase<Vol, Fmt>'
+   49 | class SdBase : public Vol {
+      |       ^~~~~~
+In file included from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:696:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdFat.h:412:7: error: redefinition of 'class SdFat32'
+  412 | class SdFat32 : public SdBase<FatVolume, FatFormatter> {
+      |       ^~~~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:409:7: note: previous definition of 'class SdFat32'
+  409 | class SdFat32 : public SdBase<FatVolume, FatFormatter> {
+      |       ^~~~~~~
+In file included from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:696:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdFat.h:420:7: error: redefinition of 'class SdExFat'
+  420 | class SdExFat : public SdBase<ExFatVolume, ExFatFormatter> {
+      |       ^~~~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:417:7: note: previous definition of 'class SdExFat'
+  417 | class SdExFat : public SdBase<ExFatVolume, ExFatFormatter> {
+      |       ^~~~~~~
+In file included from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:696:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdFat.h:428:7: error: redefinition of 'class SdFs'
+  428 | class SdFs : public SdBase<FsVolume, FsFormatter> {
+      |       ^~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:425:7: note: previous definition of 'class SdFs'
+  425 | class SdFs : public SdBase<FsVolume, FsFormatter> {
+      |       ^~~~
+In file included from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:696:
+/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat/src/SdFat.h:469:7: error: redefinition of 'class SdFile'
+  469 | class SdFile : public PrintFile<SdBaseFile> {
+      |       ^~~~~~
+In file included from /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat_Adafruit_Fork.h:4,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/arduino/msc/Adafruit_USBH_MSC.h:33,
+                 from /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library/src/Adafruit_TinyUSB.h:75,
+                 from /home/runner/work/balles/balles/build/balle_gravite_V47/balle_gravite_V47.ino:283:
+/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork/src/SdFat.h:467:7: note: previous definition of 'class SdFile'
+  467 | class SdFile : public PrintFile<SdBaseFile> {
+      |       ^~~~~~
+Multiple libraries were found for "Adafruit_TinyUSB.h"
+  Used: /home/runner/Arduino/libraries/Adafruit_TinyUSB_Library
+  Not used: /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/Adafruit_TinyUSB_Arduino
+Multiple libraries were found for "SdFat.h"
+  Used: /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat
+  Not used: /home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork
+Multiple libraries were found for "Adafruit_SPIFlash.h"
+  Used: /home/runner/Arduino/libraries/Adafruit_SPIFlash
+  Not used: /home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/Adafruit_SPIFlash
+
+[92mUsed library[0m                                     [92mVersion[0m [90mPath[0m
+[93mAdafruit TinyUSB Library[0m                         3.8.3   [90m/home/runner/Arduino/libraries/Adafruit_TinyUSB_Library[0m
+[93mSPI[0m                                              1.0     [90m/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SPI[0m
+[93mAdafruit Bluefruit nRF52 Libraries[0m               0.21.0  [90m/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/Bluefruit52Lib[0m
+[93mAdafruit nRFCrypto[0m                               0.0.5   [90m/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/Adafruit_nRFCrypto[0m
+[93mWire[0m                                             1.0     [90m/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/Wire[0m
+[93mAdafruit DotStar[0m                                 1.2.5   [90m/home/runner/Arduino/libraries/Adafruit_DotStar[0m
+[93mAdafruit BusIO[0m                                   1.17.4  [90m/home/runner/Arduino/libraries/Adafruit_BusIO[0m
+[93mSdFat - Adafruit Fork[0m                            2.2.1   [90m/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/SdFat[0m
+[93mAdafruit SPIFlash[0m                                5.1.4   [90m/home/runner/Arduino/libraries/Adafruit_SPIFlash[0m
+[93mAdafruit Little File System Libraries[0m            0.11.0  [90m/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/Adafruit_LittleFS[0m
+[93mAdafruit Internal File System on Bluefruit nRF52[0m 0.11.0  [90m/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13/libraries/InternalFileSytem[0m
+[93mSdFat - Adafruit Fork[0m                            2.3.103 [90m/home/runner/Arduino/libraries/SdFat_-_Adafruit_Fork[0m
+
+[92mUsed platform[0m   [92mVersion[0m [90mPath[0m
+[93mSeeeduino:nrf52[0m 1.1.13  [90m/home/runner/.arduino15/packages/Seeeduino/hardware/nrf52/1.1.13[0m
+Error during build: exit status 1
