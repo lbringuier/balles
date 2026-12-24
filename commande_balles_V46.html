@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e14">
+<title>Kinetic Juggling</title>
+<style>
+  :root { --bg:#0b0e14; --bg2:#121826; --card:#161c29; --card2:#1b2332; --line:#2a3447; --txt:#eef1f7; --dim:#93a0b6; --acc:#ff8a1f; --acc2:#ffb347; --ok:#3ddc84; --bad:#ff5d5d; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { background:#0b0e14; }
+  html,body { margin:0; color:var(--txt); font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  body { background:radial-gradient(1200px 600px at 50% -200px,#1d2740 0%,var(--bg) 60%) fixed; padding:12px 12px calc(44px + env(safe-area-inset-bottom)); max-width:640px; margin:0 auto; min-height:100vh; }
+  header { display:flex; align-items:center; gap:10px; margin:4px 2px 12px; }
+  header h1 { font-size:19px; margin:0; font-weight:700; letter-spacing:.01em; flex:1; }
+  header .ver { font-size:12px; color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:2px 8px; }
+  h2 { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); margin:0 0 10px; font-weight:700; display:flex; align-items:center; gap:8px; }
+  h2 .sp { flex:1; }
+  h2 .tag { text-transform:none; letter-spacing:0; font-weight:600; color:var(--acc2); font-size:13px; }
+  .card { background:linear-gradient(180deg,var(--card2),var(--card)); border:1px solid var(--line); border-radius:18px; padding:14px; margin-bottom:12px; box-shadow:0 6px 24px #0006; }
+  button { font:inherit; color:var(--txt); background:#222c3d; border:1px solid var(--line); border-radius:13px; padding:11px 10px; min-height:48px; cursor:pointer; transition:transform .06s, background .15s; }
+  button:active { transform:scale(.97); }
+  button:disabled { opacity:.33; cursor:default; }
+  button.main { background:linear-gradient(180deg,#ff9a3a,#ff7a00); color:#241100; border-color:#ff9a3a; font-weight:700; }
+  button.on { outline:3px solid var(--acc); outline-offset:-2px; background:#33261a; }
+  button.danger { background:#3a1717; border-color:#7a2a2a; }
+  button.danger.arm { background:var(--bad); color:#210000; font-weight:700; }
+  .grid { display:grid; gap:8px; }
+  .g2 { grid-template-columns:1fr 1fr; } .g3 { grid-template-columns:repeat(3,1fr); }
+  .status { display:flex; align-items:center; gap:12px; }
+  .dot { width:13px; height:13px; border-radius:50%; background:#556; flex:none; }
+  .dot.ok { background:var(--ok); box-shadow:0 0 10px var(--ok); } .dot.wait { background:var(--acc); animation:pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity:.35; } }
+  .grow { flex:1; min-width:0; } .small { font-size:13px; color:var(--dim); }
+  /* --- balles --- */
+  .selbar { display:flex; gap:8px; align-items:center; margin-bottom:10px; }
+  .selbar button { min-height:40px; padding:6px 14px; border-radius:999px; font-weight:600; }
+  .selbar .who { flex:1; text-align:right; font-size:13px; color:var(--acc2); font-weight:600; }
+  .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  @media (min-width:540px) { .tiles { grid-template-columns:repeat(5,1fr); } }
+  .tile { position:relative; background:#0f1521; border:2px solid #243049; border-radius:16px; padding:8px 4px 8px; text-align:center; cursor:pointer; user-select:none; transition:border-color .15s, background .15s, opacity .3s; }
+  .tile.sel { border-color:var(--acc); background:#1a1712; }
+  .tile.sel::after { content:"✓"; position:absolute; top:5px; right:7px; width:20px; height:20px; border-radius:50%; background:var(--acc); color:#241100; font-weight:800; font-size:13px; line-height:20px; }
+  .tile.stale { opacity:.4; }
+  .tile canvas { width:84px; height:84px; display:block; margin:0 auto; }
+  .tile .tn { font-weight:700; font-size:14px; margin-top:2px; letter-spacing:.03em; }
+  .tile .ts { font-size:11.5px; color:var(--dim); min-height:30px; line-height:1.25; padding:0 2px; }
+  .tile .tb { display:flex; justify-content:center; gap:4px; flex-wrap:wrap; align-items:center; min-height:20px; margin-top:2px; }
+  .badge { font-size:10.5px; font-weight:700; border-radius:999px; padding:1px 7px; background:#27324a; color:#c7d2e8; }
+  .badge.here { background:#1f3b2b; color:#7ff0ad; } .badge.solo { background:#3d2a14; color:#ffc27a; } .badge.game { background:#3b1f3f; color:#f0a6ff; } .badge.wait { background:#1c3a52; color:#8fd0ff; }
+  .bars { display:inline-flex; gap:2px; align-items:flex-end; height:12px; }
+  .bars i { width:3px; background:#394253; border-radius:1px; } .bars i.f { background:var(--ok); }
+  .legend { margin-top:10px; font-size:12.5px; color:var(--dim); }
+  .pill { display:inline-block; border-radius:999px; padding:2px 10px; font-size:12.5px; font-weight:700; background:#1f3b2b; color:#7ff0ad; }
+  .pill.warn { background:#3d2a14; color:#ffc27a; }
+  /* --- réglages --- */
+  .chip { height:48px; padding:0; border:2px solid transparent; position:relative; overflow:hidden; font-size:13px; font-weight:700; text-shadow:0 1px 3px #000d; }
+  .chip.on { border-color:#fff; outline:none; box-shadow:0 0 0 2px var(--acc); }
+  .banner { border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:14px; }
+  .banner.info { background:#1b2a3d; border:1px solid #2f4a6e; } .banner.warn { background:#3a2c12; border:1px solid #7a5a1f; }
+  #toast { position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:#000e; border:1px solid var(--line); padding:10px 16px; border-radius:20px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; max-width:92vw; text-align:center; z-index:9; }
+  #toast.show { opacity:1; } #toast.err { border-color:var(--bad); color:#ffc9c9; }
+  .hide { display:none !important; }
+  details { margin-top:6px; } summary { color:var(--dim); font-size:13px; cursor:pointer; }
+  code { background:#0005; padding:1px 5px; border-radius:4px; }
+  /* --- V40 --- */
+  .row { display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid #243049; } .row:first-child { border-top:0; }
+  .row .dot { width:11px; height:11px; }
+  .row b { font-size:14.5px; } .row .small { font-size:12.5px; }
+  button.mini { min-height:30px; padding:3px 10px; font-size:12.5px; border-radius:999px; color:var(--dim); background:#1a2233; }
+  button.sm { min-height:34px; padding:4px 12px; font-size:13px; border-radius:999px; }
+  .seg { display:flex; gap:6px; margin-bottom:12px; } .seg button { flex:1; min-height:40px; font-weight:600; font-size:14px; border-radius:999px; padding:6px 8px; }
+  h3 { font-size:12.5px; color:var(--acc2); margin:14px 0 8px; font-weight:700; letter-spacing:.02em; } h3:first-of-type { margin-top:4px; }
+  .bolasBox { background:#0f1521; border:2px solid #243049; border-radius:16px; padding:8px; text-align:center; }
+  .bolasBox canvas { width:100%; max-width:340px; height:auto; aspect-ratio:2/1; display:block; margin:0 auto; }
+  .bolasBox .ts { font-size:12px; color:var(--dim); margin-top:2px; }
+  .bonus { display:flex; align-items:center; gap:8px; margin-top:12px; font-size:12px; color:var(--dim); flex-wrap:wrap; }
+  .simon { display:flex; gap:6px; justify-content:center; margin:8px 0 2px; } .simon i { width:22px; height:22px; border-radius:50%; display:block; opacity:.9; }
+  /* --- V41 : accueil Kinetic Juggling --- */
+  header h1 { background:linear-gradient(90deg,#ffb347,#ff5d8f 60%,#8a6bff); -webkit-background-clip:text; background-clip:text; color:transparent; font-weight:800; letter-spacing:.005em; }
+  body.idle header { display:none; }
+  .hero { display:none; flex-direction:column; align-items:center; text-align:center; justify-content:center; min-height:calc(100vh - 56px); padding:6px 4px 10px; }
+  body.idle .hero { display:flex; }
+  .hero canvas { width:100%; max-width:380px; height:auto; aspect-ratio:9/5; display:block; }
+  .brand { margin:2px 0 6px; font-size:46px; line-height:1.02; font-weight:850; letter-spacing:-.025em; background:linear-gradient(90deg,#ffb347,#ff5d8f 55%,#8a6bff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .tagline { color:var(--dim); font-size:15px; margin:0 0 26px; max-width:300px; }
+  button.mega { width:100%; max-width:380px; min-height:78px; border-radius:999px; border:0; font-size:22px; font-weight:800; letter-spacing:.015em; color:#241100; display:flex; align-items:center; justify-content:center; gap:12px;
+    background:linear-gradient(180deg,#ffa94d,#ff7a00); box-shadow:0 0 0 1px #ffb36b66, 0 10px 36px #ff8a1f66, inset 0 1px 0 #fff7; animation:glow 2.6s ease-in-out infinite; }
+  button.mega:disabled { opacity:.6; animation:none; }
+  button.mega svg { width:26px; height:26px; flex:none; }
+  @keyframes glow { 50% { box-shadow:0 0 0 1px #ffb36b66, 0 12px 56px #ff8a1fb0, inset 0 1px 0 #fff7; } }
+  .ghosts { display:flex; gap:11px; justify-content:center; margin:28px 0 8px; }
+  .ghosts i { width:30px; height:30px; border-radius:50%; border:2px dashed #34415c; display:block; }
+  .hero .small { max-width:310px; }
+  .syncbox { display:flex; align-items:center; gap:10px; margin-top:10px; padding:9px 10px 9px 12px; border-radius:14px; background:#3a2c12; border:1px solid #7a5a1f; font-size:13.5px; }
+  .syncbox .grow { line-height:1.3; }
+  .tile.off { border-color:#7a5a1f; }
+  .badge.off { background:#4a1f1f; color:#ffb0b0; }
+
+  /* --- V42 : interface épurée --- */
+  body { max-width:560px; padding:14px 16px calc(40px + env(safe-area-inset-bottom)); }
+  header { margin:2px 0 14px; } header h1 { font-size:21px; }
+  button { border-radius:999px; padding:9px 18px; min-height:44px; background:#192233; border-color:#26314a; }
+  .panel { background:linear-gradient(180deg,#151c2b,#111724); border:1px solid #1f2a40; border-radius:24px; padding:14px; margin-bottom:12px; box-shadow:0 8px 28px #0007; }
+  .conn { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 12px; }
+  .sessl { display:flex; flex-wrap:wrap; gap:8px; }
+  .cpill { display:flex; align-items:center; gap:8px; background:#121a29; border:1px solid #1f2a40; border-radius:999px; padding:4px 6px 4px 12px; font-size:13.5px; color:#cdd6e8; }
+  .cpill b { color:var(--txt); font-weight:700; } .cpill .dot { width:9px; height:9px; }
+  .cpill button.x { min-height:30px; width:30px; padding:0; border-radius:50%; background:#1b2538; color:var(--dim); font-size:13px; line-height:1; }
+  .selrow { display:flex; justify-content:flex-end; margin:0 0 10px; }
+  .selrow button { min-height:34px; padding:4px 14px; font-size:13px; font-weight:600; color:var(--dim); background:transparent; }
+  .selrow button.on { color:#241100; background:linear-gradient(180deg,#ffa94d,#ff7a00); border-color:transparent; }
+  .tiles { gap:10px; }
+  .tile { background:#0e1420; border:1.5px solid #1b2538; border-radius:24px; padding:6px 2px 8px; }
+  .tile.sel { border-color:#ff8a1f99; background:#14161d; box-shadow:0 0 0 1px #ff8a1f44, 0 8px 28px #ff8a1f1f; }
+  .tile.sel::after { content:none; display:none; }
+  .tile.off { border-color:#c98a2e; }
+  .tile canvas { width:92px; height:92px; }
+  .tile .tn { font-size:12.5px; letter-spacing:.07em; color:#cdd6e8; margin-top:0; }
+  .tile .ts { font-size:11.5px; min-height:15px; padding:0; color:var(--dim); }
+  .tile .tb { min-height:18px; margin-top:1px; }
+  .tile .me { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--ok); margin-right:5px; vertical-align:middle; box-shadow:0 0 6px var(--ok); }
+  .badge { font-size:10.5px; padding:1px 8px; }
+  .syncbox { margin-top:12px; }
+  .ghostb { background:transparent; color:var(--dim); border:1px dashed #33405c; font-size:14px; min-height:40px; padding:6px 16px; }
+  .ghostb:not(:disabled):not(.dim) { color:var(--txt); border-style:solid; border-color:#ff8a1f88; }
+  .ghostb.dim { opacity:.7; }
+  #bolStart { margin-top:12px; display:flex; justify-content:center; }
+  #cBol .bolasBox { border:0; background:transparent; padding:0; }
+  #cBol .top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  #cBol .top .bn { font-weight:700; color:var(--acc2); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chips button { min-height:42px; padding:6px 16px; font-size:15px; }
+  .chips button.on, .swrow button.on { outline:none; }
+  .chips button.on { background:linear-gradient(180deg,#ffa94d,#ff7a00); color:#241100; font-weight:700; border-color:transparent; }
+  .swrow { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:16px; }
+  .swrow button { width:48px; height:48px; min-height:48px; padding:0; border-radius:50%; border:3px solid transparent; position:relative; }
+  .swrow button.sw.on { border-color:#fff; box-shadow:0 0 0 3px var(--acc); }
+  .swrow .sep { width:1px; height:30px; background:#26314a; margin:0 4px; }
+  button.br { background:#192233; display:flex; align-items:center; justify-content:center; color:#9aa7bf; border:2px solid #26314a; }
+  button.br::after { content:""; display:block; border-radius:50%; background:currentColor; width:var(--s); height:var(--s); }
+  button.br.on { color:#241100; background:linear-gradient(180deg,#ffa94d,#ff7a00); border-color:transparent; box-shadow:none; }
+  .seg { margin-bottom:14px; }
+  .seg button.on { background:linear-gradient(180deg,#ffa94d,#ff7a00); color:#241100; border-color:transparent; font-weight:700; outline:none; }
+  .bonusbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; justify-content:center; margin:18px 0 6px; color:var(--dim); font-size:12.5px; letter-spacing:.05em; text-transform:uppercase; }
+  .bonusbar .lbl { width:100%; text-align:center; font-weight:700; margin-bottom:2px; }
+  .bonusbar button { min-height:38px; padding:5px 16px; font-size:14px; letter-spacing:0; text-transform:none; color:var(--txt); background:#131b2a; }
+  .offb { display:block; margin:16px auto 6px; background:transparent; color:#b88; border:1px solid #4a2a2a; min-height:38px; padding:5px 16px; font-size:13px; }
+  .offb.arm { background:var(--bad); color:#210000; font-weight:700; border-color:var(--bad); }
+  details.help { margin-top:10px; } details.help summary { text-align:center; color:#667; font-size:12.5px; padding:6px; }
+  details.help p { font-size:12.5px; }
+  .hero .hint { max-width:300px; color:#667389; font-size:13px; margin-top:6px; }
+
+  /* --- V45 : balles sur une parabole fixe, batterie, panneau bolas, charge --- */
+  .arc { position:relative; width:100%; aspect-ratio:10/8.4; margin:2px 0 6px; }
+  .arc svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .arc svg path { fill:none; stroke:#ffffff1c; stroke-width:2; stroke-dasharray:3 7; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+  .arc .tiles { position:absolute; inset:0; display:block; }
+  .arc .tile { position:absolute; width:23%; transform:translate(-50%,-50%); background:transparent; border:0; box-shadow:none; padding:0; border-radius:20px; transition:opacity .15s; }
+  .arc .tile.sel { background:transparent; box-shadow:none; }
+  .arc .tile canvas { width:100%; height:auto; aspect-ratio:1; }
+  .arc .tile.sel canvas { filter:drop-shadow(0 0 7px #ff8a1fcc); }
+  .arc .tile.sel .tn { color:#ffb36b; }
+  .arc .tile .tn { font-size:11.5px; margin-top:-2px; }
+  .arc .tile .ts { font-size:10.5px; min-height:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .arc .tile .tb { min-height:14px; }
+  .bt { display:flex; align-items:center; justify-content:center; gap:4px; font-size:10.5px; color:var(--dim); min-height:13px; margin:1px 0; }
+  .bat { display:inline-block; width:20px; height:9px; border:1.5px solid #6b7690; border-radius:3px; position:relative; flex:none; }
+  .bat::after { content:""; position:absolute; right:-3.5px; top:1.5px; width:2px; height:3px; background:#6b7690; border-radius:0 1px 1px 0; }
+  .bat i { display:block; height:100%; background:#46d27a; border-radius:1px; }
+  .bat.mid i { background:#f0b43a; } .bat.low i { background:#ff5d5d; }
+  .bt.low { color:#ff9a9a; } .bt.chg { color:#7ff0ad; }
+  .chgrow { display:flex; align-items:center; gap:12px; padding:9px 0; border-top:1px solid #1f2a40; } .chgrow:first-of-type { border-top:0; }
+  .chgrow .nm { font-weight:700; letter-spacing:.06em; font-size:14px; min-width:54px; }
+  .chgrow .bat { width:46px; height:18px; border-width:2px; } .chgrow .bat::after { width:3px; height:7px; top:3.5px; right:-5.5px; }
+  .chgrow .tx { font-size:13px; color:var(--dim); flex:1; } .chgrow .tx b { color:var(--txt); }
+  .chgrow.full .tx b { color:#7ff0ad; }
+  #cBol .top { margin-bottom:10px; }
+  #cBol .grp { opacity:1; } #cBol.nob .grp { opacity:.4; pointer-events:none; }
+  #cBol h3 { margin-top:14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Kinetic Juggling</h1>
+</header>
+
+<div id="unsupported" class="banner warn hide">
+  Cette page doit être ouverte dans <b>Chrome sur Android</b>, à une adresse <b>https://</b> (le Bluetooth du navigateur n'existe pas ailleurs). Safari sur iPhone ne le permet pas.
+</div>
+
+<section class="hero" id="hero">
+  <canvas id="heroCv" width="720" height="400"></canvas>
+  <h1 class="brand">Kinetic<br>Juggling</h1>
+  <p class="tagline">Tes balles de jonglage lumineuses, au bout des doigts.</p>
+  <button class="mega" id="bConnectHero">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 7.5l11 9-5.5 4.5V3l5.5 4.5-11 9"/></svg>
+    <span id="megaTxt">Se connecter</span>
+  </button>
+  <div class="ghosts"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="hint">Allume tes balles, puis touche « Se connecter ».</div>
+</section>
+
+<div class="conn hide" id="cConn">
+  <div class="sessl" id="sessList"></div>
+  <button class="sm hide" id="bConnect">Se connecter</button>
+  <button class="sm hide" id="bConnectBol">Connecter les bolas</button>
+</div>
+
+<div id="banner"></div>
+
+<div id="ui" class="hide">
+
+  <div class="panel" id="cJug">
+    <div class="selrow"><button id="bAll" class="on">Toutes les balles</button></div>
+    <div class="arc" id="arc"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M10 76 Q50 -26 90 76"/></svg><div class="tiles" id="tiles"></div></div>
+    <div class="syncbox hide" id="syncBox"><div class="grow" id="syncTxt"></div><button class="sm main" id="bResync">Resynchroniser</button></div>
+    <div id="bolStart" class="hide"><button class="ghostb" id="bBolas">Bolas</button></div>
+  </div>
+
+  <div class="panel hide nob" id="cChg">
+    <h3 id="chgTitle">En charge</h3>
+    <div id="chgList"></div>
+    <div class="small" id="chgNote" style="margin-top:8px"></div>
+  </div>
+
+  <div class="panel hide nob" id="cBol">
+    <div class="top"><span class="bn" id="bolHead">Bolas</span><button class="sm" id="bBolasOff">Repasser en jonglage</button></div>
+    <div id="bolView" class="hide">
+      <div class="bolasBox"><canvas id="bolCv" width="680" height="340"></canvas><div class="ts" id="bolTs"></div></div>
+    </div>
+    <div id="bolWait" class="hide">
+      <div class="top"><span class="small" id="bolWaitTxt"></span><button class="sm main" id="bBolasConn">Les régler</button></div>
+    </div>
+    <div class="grp">
+      <h3>Mode</h3><div class="chips" id="banims"></div>
+      <div class="swrow" id="bpals"></div>
+      <div class="swrow" id="bbris"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="cSet">
+    <div class="chips" id="anims"></div>
+    <div class="swrow" id="pals"></div>
+    <div class="swrow" id="bris"></div>
+  </div>
+
+  <div class="bonusbar" id="bonus">
+    <div class="lbl">Jeux bonus</div>
+    <button id="bM">Simon</button><button id="bG">6-7</button><button id="bR">Réflexe</button>
+  </div>
+  <button id="bOff" class="offb">Éteindre toutes les balles</button>
+</div>
+
+<details class="help">
+  <summary>Aide · V46</summary>
+  <p class="small"><b>Régler</b> : par défaut les réglages s'appliquent à toutes les balles. Touche une ou plusieurs balles pour ne régler qu'elles (elles se détachent du groupe, étiquette « seule ») ; « Toutes les balles » remet tout le monde ensemble.</p>
+  <p class="small"><b>Une balle ne suit pas ?</b> Une balle « seule » a été détachée du groupe ; une balle « décalée » n'a pas encore suivi. « Resynchroniser » remet tout le monde dans le groupe avec le réglage de la majorité.</p>
+  <p class="small"><b>Bolas</b> : touche 2 balles puis « Bolas ». Elles restent en bolas même si le téléphone se déconnecte. Un panneau « Bolas » s'ouvre dès que 2 balles sont en bolas : « Les régler » te connecte à l'une d'elles, puis tu choisis le mode, la couleur et la luminosité, et « Repasser en jonglage » les remet avec les autres.</p>
+  <p class="small"><b>Jeux</b> : il faut 4 autres balles allumées à portée. Le téléphone est déconnecté juste après le lancement (la radio sert au jeu) et se reconnecte tout seul à la fin ; si des balles n'ont pas répondu, la partie est annulée et la page te le dit. <b>Simon</b> : pose les balles ; toutes s'éteignent, une s'allume 1 s : soulève-la puis repose-la sur la table ; la suite s'allonge d'une balle à chaque manche. <b>6-7</b> : la balle connectée est la balle témoin (jaune), les 4 autres forment 2 équipes de 2 (bleu, rose) ; tu as 6 s pour prendre tes balles ; en cas d'égalité la témoin affiche les 2 couleurs. <b>Réflexe</b> : chaque balle s'allume de sa couleur, puis 3 flashs rouges rapides, puis toutes les balles flashent en rouge ensemble ; la première attrapée gagne et toutes prennent sa couleur.</p>
+  <p class="small"><b>Flashs</b> : 5 couleurs qui tournent ; chaque flash (lancer, sommet, réception) est suivi de la teinte pastel de ce flash jusqu'au suivant. <b>Arc-en-ciel</b> : balle éteinte dans la main, toutes les couleurs en l'air. <b>Batterie</b> : le niveau de chaque balle s'affiche sous son nom (≈ : mesure indicative, balle allumée). Pendant la charge, connecte-toi à une balle en charge : tu vois toutes les balles en charge et « pleine » = tu peux débrancher.</p>
+  <p class="small">Pas de liste de balles ? Vérifie que le Bluetooth et la localisation du téléphone sont activés, et que Chrome a le droit de chercher les appareils à proximité.</p>
+  <p class="small">Sans cette page, une appli comme <i>nRF Connect</i> peut aussi envoyer des commandes : service UART, par exemple <code>A3</code> suivi d'un retour à la ligne. Commandes : <code>A&lt;n&gt;</code> animation, <code>P&lt;n&gt;</code> gamme, <code>L&lt;n&gt;</code> luminosité, <code>X&lt;id&gt;&lt;anim&gt;&lt;gamme&gt;&lt;lum&gt;</code> une balle seule, <code>J</code> / <code>J&lt;id&gt;</code> rejoindre, <code>B&lt;id&gt;&lt;id&gt;</code> bolas, <code>E</code> quitter les bolas, <code>M</code> Simon, <code>G</code> 6-7, <code>R</code> réflexe, <code>I&lt;id&gt;</code> repérer une balle, <code>Z</code> tout éteindre, <code>?</code> état.</p>
+</details>
+
+<div class="hide" id="legacy"><span id="seen"></span><span id="who"></span><span id="tgtTag"></span><span id="animTitle"></span><span id="bolTag"></span></div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+// Kinetic Juggling V46
+// ---------- réglages de l'affichage (à adapter si les modes changent dans le croquis) ----------
+// ordre V41/V45 (le même que dans le croquis : position = numéro envoyé dans A<n>)
+const ANIMS = ["Gravité", "Impact", "Parabole", "Feu", "Strobe", "Couleur unie", "Liquide", "Hauteur", "Synchro", "Flashs", "Arc-en-ciel"];
+const ANIMS_BOLAS = ["Tricolore", "Feu", "Arc-en-ciel"];
+const PALS = [
+  { n: "Arc-en-ciel", g: "linear-gradient(90deg,#ff2d2d,#ffb000,#33e05a,#2aa8ff,#9b4dff)" },
+  { n: "Chaude",      g: "linear-gradient(90deg,#b00000,#ff4d00,#ffb400)" },
+  { n: "Verte",       g: "linear-gradient(90deg,#0b7a3a,#2be36a,#b9ff4d)" },
+  { n: "Froide",      g: "linear-gradient(90deg,#0a2fb5,#1ea0ff,#8ff5ff)" },
+  { n: "Violette",    g: "linear-gradient(90deg,#5a1cd1,#c13cff,#ff4da6)" }
+];
+const BRIS = ["Faible", "Moyenne", "Forte"];
+const BRI_K = [0.42, 0.72, 1.0];                     // luminosité d'aperçu
+// couleurs de chaque gamme (reprises du croquis) : main, air, flashs de réception, teintes (gravité, parabole), flamme, couleur fixe
+const SYNCC = [   // effet Synchro : 5 couleurs par gamme (comme dans le croquis)
+  [[255,0,0],[0,255,40],[0,60,255],[255,200,0],[200,0,255]],
+  [[255,10,0],[255,240,0],[255,0,170],[255,240,210],[160,0,255]],
+  [[0,255,40],[0,90,255],[255,230,0],[0,230,200],[235,255,235]],
+  [[60,255,100],[150,60,255],[0,220,255],[235,250,255],[10,40,255]],
+  [[140,0,255],[255,100,0],[0,80,255],[255,200,255],[255,0,150]]
+];
+const FLASHC = [   // effet Flashs (V46) : [gamme][5 couleurs du cycle] : chaque événement (lancer, sommet, réception) = flash plein feu de la suivante, puis sa teinte pastel
+  [[0,255,40],[255,0,0],[190,0,255],[255,200,0],[0,170,255]], [[255,230,0],[255,0,170],[120,255,0],[255,90,0],[160,0,255]],
+  [[0,255,40],[0,90,255],[255,230,0],[0,230,200],[255,60,0]], [[60,255,100],[10,40,255],[200,0,255],[0,220,255],[130,100,255]],
+  [[140,0,255],[255,100,0],[0,80,255],[255,0,150],[0,230,200]]
+];
+const FLASH_PASTEL = 0.55;
+const PD = [
+  { hand: [0, 60, 255],  air: [255, 90, 0],   c1: [255, 0, 160], c2: [0, 255, 120],  h0: 180, h1: 320, hp: 25, solid: [255, 215, 160], hgt: [[0, 255, 70], [255, 200, 0], [255, 0, 40]], flame: [[0,0,0],[50,5,0],[200,38,0],[255,70,0],[255,90,0],[255,108,0],[255,140,10]] },
+  { hand: [255, 30, 0],  air: [255, 170, 0],  c1: [255, 0, 60],  c2: [255, 160, 0],  h0: 55,  h1: -15, hp: -30, solid: [255, 70, 0],   hgt: [[255, 0, 110], [255, 170, 0], [255, 255, 180]], flame: [[0,0,0],[70,0,0],[190,10,0],[255,40,0],[255,90,0],[255,150,20],[255,215,90]] },
+  { hand: [40, 255, 40], air: [0, 200, 220],  c1: [120, 255, 0], c2: [0, 255, 160],  h0: 70,  h1: 175, hp: 80,  solid: [30, 255, 40],  hgt: [[0, 230, 200], [255, 230, 0], [255, 40, 0]], flame: [[0,0,0],[0,38,8],[0,140,30],[20,230,60],[110,255,40],[190,255,60],[240,255,150]] },
+  { hand: [10, 40, 255], air: [0, 230, 230],  c1: [40, 0, 255],  c2: [0, 220, 255],  h0: 165, h1: 270, hp: 170, solid: [10, 70, 255],  hgt: [[0, 220, 255], [150, 60, 255], [235, 250, 255]], flame: [[0,0,0],[0,0,50],[0,20,170],[0,100,255],[40,200,255],[140,235,255],[235,252,255]] },
+  { hand: [140, 0, 255], air: [255, 0, 160],  c1: [170, 0, 255], c2: [255, 40, 140], h0: 335, h1: 255, hp: 250, solid: [170, 0, 255],  hgt: [[255, 0, 150], [255, 80, 0], [255, 240, 0]], flame: [[0,0,0],[40,0,60],[130,0,200],[230,0,160],[255,70,90],[255,170,60],[255,235,180]] }
+];
+
+// ---------- aperçu animé des balles ----------
+function hsv(h, s, v) { h = ((h % 360) + 360) % 360; const c = v * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = v - c; let r, g, b; if (h < 60) [r, g, b] = [c, x, 0]; else if (h < 120) [r, g, b] = [x, c, 0]; else if (h < 180) [r, g, b] = [0, c, x]; else if (h < 240) [r, g, b] = [0, x, c]; else if (h < 300) [r, g, b] = [x, 0, c]; else [r, g, b] = [c, 0, x]; return [(r + m) * 255, (g + m) * 255, (b + m) * 255]; }
+function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+function rgb(c, a) { return "rgba(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + "," + (a == null ? 1 : a) + ")"; }
+function hash(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+function noise(x) { const i = Math.floor(x), f = x - i, a = Math.sin(i * 127.1) * 43758.5453, b = Math.sin((i + 1) * 127.1) * 43758.5453; const u = f * f * (3 - 2 * f); return (a - Math.floor(a)) * (1 - u) + (b - Math.floor(b)) * u; }
+function flameColor(stops, heat) { const T = [0, .12, .30, .55, .78, .92, 1]; heat = Math.max(0, Math.min(1, heat)); for (let i = 1; i < 7; i++) if (heat <= T[i]) return mix(stops[i - 1], stops[i], (heat - T[i - 1]) / (T[i] - T[i - 1])); return stops[6]; }
+
+// cycle de lancer simulé : main -> vol -> réception -> main
+function cycle(t, off) {
+  const P = 2.4, u = (((t + off) % P) + P) % P / P;
+  if (u < 0.40) return { fl: false, h: 0, f: 0, catchT: -1, u2: u };
+  if (u < 0.85) { const f = (u - 0.40) / 0.45; return { fl: true, h: Math.sin(Math.PI * f), f, catchT: -1, u2: u }; }
+  return { fl: false, h: 0, f: 1, catchT: u < 0.93 ? (u - 0.85) / 0.08 : -1, u2: u };
+}
+function ballColor(st, t, off, ph) {                   // couleur de la balle (rgb) selon l'animation : [couleur, intensité 0..1, flamme?]
+  const pd = PD[st.pal] || PD[0], k = BRI_K[st.bri] != null ? BRI_K[st.bri] : 0.7;
+  switch (st.anim) {
+    case 0: return { c: ph.fl ? pd.air : pd.hand, k };
+    case 1: { if (ph.catchT >= 0) return { c: (Math.floor((t + off) * 8) & 1) ? pd.c1 : pd.c2, k: 1 }; return { c: pd.hand, k: k * 0.3 }; }
+    case 2: return { c: hsv(ph.fl ? pd.hp + 100 * ph.f : pd.hp, 1, 1), k };                       // parabole (départ orange dans la gamme de départ)
+    case 3: return { c: null, k: 1, flame: true, flash: ph.catchT >= 0 };                          // feu
+    case 4: return ph.fl ? { c: (Math.floor((t + off) * 10) & 1) ? [255, 255, 255] : pd.air, k } : { c: pd.hand, k: k * 0.35 };   // strobe (flashs plus espacés)
+    case 5: return { c: pd.solid, k };                                                             // couleur unie
+    case 7: { const n = Math.floor((t + off) / 2.4); const cls = ((n % 3) + 3) % 3; return { c: ph.fl ? pd.hgt[cls] : pd.hand, k }; }   // hauteur : 3 lancers (35 cm, 55 cm, 75 cm) = 3 couleurs
+    case 9: {                                                                                       // flashs (V46) : 5 couleurs qui tournent ; flash à chaque événement puis teinte pastel
+      const fc = FLASHC[st.pal] || FLASHC[0], P = 2.4, n = Math.floor((t + off) / P), seed = Math.floor(off * 7);
+      let e, flash = false;                                                                          // e = numéro d'événement (3 par lancer : lancer, sommet, réception)
+      if (ph.catchT >= 0 || ph.u2 >= 0.85) { e = 3 * n + 2; flash = ph.catchT >= 0 && ph.catchT < 0.5; }
+      else if (ph.fl) { const apex = ph.f >= 0.5; e = 3 * n + (apex ? 1 : 0); flash = apex ? ph.f - 0.5 < 0.04 : ph.f < 0.07; }
+      else e = ph.u2 < 0.40 ? 3 * n - 1 : 3 * n + 2;
+      const c = fc[(((e + seed) % 5) + 5) % 5];
+      return flash ? { c, k: 1 } : { c: mix(c, [255, 255, 255], FLASH_PASTEL), k };
+    }
+    case 10: {                                                                                      // arc-en-ciel (V46) : éteinte dans la main, la teinte parcourt la gamme en vol
+      if (!ph.fl) return { c: [0, 0, 0], k: 0 };
+      const n = Math.floor((t + off) / 2.4), seed = Math.floor(off * 7), base = (n + seed) * 72 + 72, p0 = ((base + 300 * ph.f) % 360 + 360) % 360 / 360;
+      if (st.pal === 0) return { c: hsv(p0 * 360, 1, 1), k };
+      const tri = p0 < 0.5 ? 2 * p0 : 2 - 2 * p0;
+      return { c: hsv(pd.h0 + (pd.h1 - pd.h0) * tri, 1, 1), k };
+    }
+    case 8: { const n = Math.floor(t / 1.2); const idx = ((n % 5) + 5) % 5; return { c: SYNCC[st.pal] ? SYNCC[st.pal][idx] : SYNCC[0][idx], k }; }   // synchro : toutes les balles changent ensemble à chaque réception
+    default: { const w = 0.5 + 0.5 * Math.sin((t + off) * 1.6); return { c: hsv(pd.h0 + (pd.h1 - pd.h0) * w, 1, 1), k, wave: true }; }   // liquide
+  }
+}
+function drawBall(cv, st, t, off, still) {
+  const g = cv.getContext("2d"), W = cv.width, H = cv.height, cx = W / 2, R = W * 0.30;
+  g.clearRect(0, 0, W, H);
+  let col, k, flame = false, wave = false, flash = false, y = H * 0.54;
+  const ph = cycle(t, off), b = ballColor(st, t, off, ph);
+  col = b.c; k = b.k; flame = !!b.flame; wave = !!b.wave; flash = !!b.flash;
+  const hh = still ? 0 : ph.h;                            // V45 : balles immobiles sur la parabole (seules les couleurs s'animent)
+  y = H * 0.54 - hh * H * 0.16;                         // la balle monte pendant le vol (aperçu non fixe)
+  if (!still) { g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(cx, H * 0.88, R * (0.9 - hh * 0.25), R * 0.16, 0, 0, 7); g.fill(); }
+  const pd = PD[st.pal] || PD[0];
+  const bk = BRI_K[st.bri] != null ? BRI_K[st.bri] : 0.7;
+  if (flame) {
+    const heat = 0.5 + 0.38 * noise(t * 6 + off) + 0.12 * Math.sin(t * 17 + off);
+    const base = flameColor(pd.flame, heat * (0.55 + 0.45 * bk)), top = flameColor(pd.flame, heat * 0.55 * (0.5 + 0.5 * bk));
+    const gr = g.createRadialGradient(cx, y + R * 0.35, R * 0.1, cx, y, R * 1.35);
+    gr.addColorStop(0, rgb(flash ? [255, 255, 255] : flameColor(pd.flame, Math.min(1, heat + 0.2))));
+    gr.addColorStop(0.5, rgb(base)); gr.addColorStop(1, rgb(top, 0.0));
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, y, R * 1.35, 0, 7); g.fill();
+    for (let i = 0; i < 3; i++) {                       // langues de feu
+      const nx = noise(t * 5 + i * 9 + off), ax = cx + (nx - 0.5) * R * 1.1, ah = R * (0.55 + 0.6 * noise(t * 7 + i * 4 + off));
+      const gr2 = g.createLinearGradient(ax, y + R * 0.6, ax, y - ah);
+      gr2.addColorStop(0, rgb(base, 0.85)); gr2.addColorStop(1, rgb(top, 0));
+      g.fillStyle = gr2; g.beginPath(); g.ellipse(ax, y - ah * 0.15, R * 0.3, ah, 0, 0, 7); g.fill();
+    }
+    g.strokeStyle = "rgba(255,255,255,.18)"; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, y, R, 0, 7); g.stroke();
+    return;
+  }
+  const a = Math.max(0.12, k);
+  const gl = g.createRadialGradient(cx, y, R * 0.4, cx, y, R * 1.75);
+  gl.addColorStop(0, rgb(col, 0.55 * a)); gl.addColorStop(1, rgb(col, 0));
+  g.fillStyle = gl; g.beginPath(); g.arc(cx, y, R * 1.75, 0, 7); g.fill();
+  const body = g.createRadialGradient(cx - R * 0.3, y - R * 0.35, R * 0.1, cx, y, R);
+  body.addColorStop(0, rgb(mix(col, [255, 255, 255], 0.45), a)); body.addColorStop(0.55, rgb(col, a)); body.addColorStop(1, rgb(mix(col, [0, 0, 0], 0.45), a));
+  g.fillStyle = body; g.beginPath(); g.arc(cx, y, R, 0, 7); g.fill();
+  if (wave) {                                           // gravité : ligne de liquide qui ondule
+    g.save(); g.beginPath(); g.arc(cx, y, R, 0, 7); g.clip();
+    g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 2; g.beginPath();
+    for (let x = -R; x <= R; x += 3) { const yy = y + Math.sin(x * 0.12 + t * 4) * 3 + Math.sin(t * 1.6) * R * 0.3; if (x === -R) g.moveTo(cx + x, yy); else g.lineTo(cx + x, yy); }
+    g.stroke(); g.restore();
+  }
+  g.strokeStyle = "rgba(255,255,255,.2)"; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, y, R, 0, 7); g.stroke();
+}
+
+
+// ---------- Bluetooth (service UART de Nordic) ----------
+const NUS = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+const RXC = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";   // téléphone -> balle
+const TXC = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";   // balle -> téléphone
+const $ = (id) => document.getElementById(id);
+const enc = new TextEncoder(), dec = new TextDecoder();
+
+// Une "session" = une connexion à UNE balle. Deux au plus : une balle du groupe de jonglage, une balle des bolas
+// (les 2 groupes radio ne s'entendent pas : il faut une connexion dans chacun pour régler les deux).
+class Sess {
+  constructor() {
+    this.dev = null; this.rx = null; this.tx = null; this.buf = ""; this.connected = false;
+    this.me = null;                    // { id, anim, pal, bri, flags, nAnims }
+    this.peers = new Map();            // id -> { solo, rssi, anim, pal, bri, seen }
+    this.chg = new Map();              // id -> { rssi, batt, seen } : balles en charge entendues (lignes C)
+    this.q = []; this.busy = null; this.userDisc = false; this.retried = false; this.kick = false; this.checked = false; this.kindB = undefined;
+  }
+  get bolas() { return !!(this.me && (this.me.flags & 2)); }
+  get name() { return this.dev && this.dev.name ? this.dev.name : "une balle"; }
+}
+const sessions = [];
+const isChg = (s) => !!(s && s.me && (s.me.flags & 0x200));       // V45 : cette balle est en mode charge
+const jugS = () => sessions.find((s) => s.connected && s.me && !s.bolas && !isChg(s)) || null;
+const bolS = () => sessions.find((s) => s.connected && s.me && s.bolas) || null;
+const chgS = () => sessions.find((s) => s.connected && isChg(s)) || null;
+// octet batterie : pourcentage (bits 0-6, 127 = inconnu) + 0x80 si la balle est sur USB
+function parseBatt(h) { const v = parseInt(h, 16); if (isNaN(v)) return { unk: true, pct: 0, usb: false }; const pct = v & 127; return { unk: pct > 100, pct: Math.min(100, pct), usb: !!(v & 128) }; }
+function battHtml(b, approx) {
+  if (!b || b.unk) return '<span class="bat"><i style="width:0"></i></span><span>–</span>';
+  const cls = b.pct <= 20 ? "low" : b.pct <= 45 ? "mid" : "";
+  return '<span class="bat ' + cls + '"><i style="width:' + Math.max(4, b.pct) + '%"></i></span><span>' + (b.usb ? "⚡" : "") + (approx && !b.usb ? "≈" : "") + b.pct + " %</span>";
+}
+const inGame = (s) => !!(s && s.me && (s.me.flags & 28));         // 4 = 6-7, 8 = réflexe, 16 = Simon
+let tgt = "jug";                    // ce que règlent les boutons Réglages quand les 2 connexions existent
+let selAll = true;                  // jonglage : true = toutes les balles ; sinon l'ensemble sel
+const sel = new Set();
+const opt = new Map();              // id -> réglage affiché tout de suite (avant la confirmation de la balle) { anim, pal, bri, until }
+const want = new Map();             // id -> réglage individuel demandé, vérifié puis redemandé si besoin { anim, pal, bri, at, tries }
+const wantJoin = new Map();         // id -> { at, tries } : balle à remettre dans le groupe
+let bolasIds = null, bolasSince = 0;   // les 2 balles qu'on vient de mettre en bolas (elles disparaissent de la liste de jonglage)
+let offArmed = 0;
+
+function toast(msg, err) {
+  const t = $("toast"); t.textContent = msg; t.className = "show" + (err ? " err" : "");
+  clearTimeout(toast.k); toast.k = setTimeout(() => (t.className = ""), err ? 4200 : 1800);
+}
+let lastBanner = "";
+function banner(html, cls) { const h = html ? '<div class="banner ' + (cls || "info") + '">' + html + "</div>" : ""; if (h === lastBanner) return; lastBanner = h; $("banner").innerHTML = h; }
+
+// ---------- envoi : une commande à la fois par balle, on attend sa réponse (O ou !...) ----------
+function pump(s) {
+  if (s.busy || !s.q.length || !s.rx) return;
+  const c = s.q.shift();
+  s.busy = c;
+  c.timer = setTimeout(() => done(s, c), 900);
+  s.rx.writeValueWithoutResponse(enc.encode(c.line + "\n")).catch((e) => { toast("Envoi impossible : " + e.message, true); done(s, c); });
+}
+function done(s, c) { if (s.busy !== c) return; clearTimeout(c.timer); s.busy = null; c.resolve(); setTimeout(() => pump(s), 0); }
+function send(s, line) { if (!s) return Promise.resolve(); return new Promise((resolve) => { s.q.push({ line, resolve }); pump(s); }); }
+function gotReply(s) { if (s.busy) done(s, s.busy); }
+
+function dropSession(s) { const i = sessions.indexOf(s); if (i >= 0) sessions.splice(i, 1); }
+async function attach(s, d) {
+  s.dev = d; s.userDisc = false;
+  d.removeEventListener("gattserverdisconnected", s.onDisc);
+  s.onDisc = () => onDisc(s);
+  d.addEventListener("gattserverdisconnected", s.onDisc);
+  if (!sessions.includes(s)) sessions.push(s);
+  renderSessions();
+  const server = await d.gatt.connect();
+  const svc = await server.getPrimaryService(NUS);
+  s.rx = await svc.getCharacteristic(RXC);
+  s.tx = await svc.getCharacteristic(TXC);
+  s.tx.addEventListener("characteristicvaluechanged", (ev) => onData(s, ev));
+  await s.tx.startNotifications();
+  s.connected = true; s.retried = false; s.buf = ""; s.me = null; s.peers.clear(); s.chg.clear(); s.q.length = 0; s.busy = null; s.checked = false; s.kindB = undefined;
+  banner("");
+  renderSessions();
+  await send(s, "?");
+}
+
+async function connectClick(kind) {
+  if (!navigator.bluetooth) { $("unsupported").classList.remove("hide"); return; }
+  const s = new Sess();
+  try {
+    let filters = [{ namePrefix: "Balle" }];
+    if (kind === "bol" && bolasIds) filters = bolasIds.map((i) => ({ name: "Balle-" + i }));     // la liste ne montre que les 2 bolas
+    const d = await navigator.bluetooth.requestDevice({ filters, optionalServices: [NUS] });
+    await attach(s, d);
+  } catch (e) {
+    dropSession(s); renderSessions();
+    if (e && e.name === "NotFoundError") { toast("Aucune balle choisie."); return; }
+    toast("Connexion impossible : " + ((e && e.message) || e), true);
+  }
+}
+
+function onDisc(s) {
+  s.connected = false; s.rx = s.tx = null;
+  if (s.userDisc) { dropSession(s); renderSessions(); refresh(true); return; }
+  if (s.kick) {
+    s.kick = false; const kd = s.dev; dropSession(s);
+    banner("Jeu en cours : le téléphone se reconnecte tout seul à la fin.", "info");
+    renderSessions(); refresh(true);
+    reconnectLater(kd, 0);
+    return;
+  }
+  if (!s.retried && s.dev) {                 // coupure inattendue : une tentative automatique
+    s.retried = true; renderSessions();
+    setTimeout(async () => { try { await attach(s, s.dev); } catch (e) { toast("Balle " + s.name + " hors de portée ou éteinte.", true); dropSession(s); renderSessions(); refresh(true); } }, 800);
+    return;
+  }
+  toast("Balle " + s.name + " hors de portée ou éteinte.", true);
+  dropSession(s); renderSessions(); refresh(true);
+}
+
+function reconnectLater(d, n) {                           // après le lancement d'un jeu (V45 : les 3 jeux) : le téléphone retrouve la balle tout seul
+  if (!d || n > 90) { banner(""); return; }
+  setTimeout(async () => {
+    if (sessions.some((x) => x.connected && !x.bolas)) { banner(""); return; }
+    const s = new Sess();
+    try { await Promise.race([attach(s, d), new Promise((_, rej) => setTimeout(() => rej(new Error("délai")), 6000))]); banner(""); }
+    catch (e) { try { d.gatt.disconnect(); } catch (_) {} dropSession(s); renderSessions(); reconnectLater(d, n + 1); }
+  }, n === 0 ? 12000 : 3500);
+}
+function onData(s, ev) {
+  s.buf += dec.decode(ev.target.value);
+  let k;
+  while ((k = s.buf.indexOf("\n")) >= 0) { const line = s.buf.slice(0, k).trim(); s.buf = s.buf.slice(k + 1); if (line) handle(s, line); }
+}
+const ERR = {
+  busy: "Une partie est en cours : attends la fin.",
+  arg: "Valeur refusée.",
+  peer: "Cette balle n'est plus entendue : vérifie qu'elle est allumée.",
+  bolas: "Impossible pendant le mode bolas.",
+  nobolas: "Pas en mode bolas.",
+  off: "Cette fonction est désactivée dans le croquis.",
+  cmd: "Commande inconnue (croquis plus ancien ?).",
+  full: "Trop d'ordres d'un coup : réessaie dans un instant.",
+  charge: "Balle en charge : pas de réglage possible (le niveau de batterie s'affiche).",
+  ack: "L'autre balle n'a pas répondu à l'ordre bolas : rien n'a changé, réessaie."
+};
+function handle(s, l) {
+  const c = l[0];
+  if (c === "S") {
+    const p = l.slice(1).split(",");
+    s.me = { id: p[0], anim: +p[1], pal: +p[2], bri: +p[3], flags: parseInt(p[4], 16) || 0, nAnims: +p[5] || ANIMS.length, batt: parseBatt(p[6]) };
+    if ((s.me.flags & 32) && Date.now() - (s.failAt || 0) > 12000) {           // V42 : le maître a annulé le jeu (toutes les balles n'ont pas répondu)
+      s.failAt = Date.now(); s.kick = false; banner("");
+      toast("Jeu annulé : " + ((s.me.flags >> 6) & 7) + " balle(s) sur 4 ont répondu. Rapproche les balles et réessaie.", true);
+    }
+    const kb = s.bolas;
+    if (s.kindB !== undefined && s.kindB !== kb) { s.peers.clear(); if (!kb) { sel.clear(); selAll = true; } }   // cette balle a changé de groupe
+    s.kindB = kb;
+    if (!s.checked) {                                 // une seule connexion par groupe radio
+      s.checked = true;
+      const other = sessions.find((o) => o !== s && o.connected && o.me && o.bolas === kb);
+      if (other) { toast(kb ? "Les bolas sont déjà connectées." : "Les balles de jonglage sont déjà connectées.", true); s.userDisc = true; try { s.dev.gatt.disconnect(); } catch (_) {} return; }
+    }
+    refresh();
+  } else if (c === "P") {
+    const p = l.slice(1).split(",");
+    s.peers.set(p[0], { solo: p[1] === "1", rssi: -(+p[2]), anim: +p[3] || 0, pal: +p[4] || 0, bri: +p[5] || 0, batt: parseBatt(p[6]), seen: Date.now() });
+    refresh();
+  } else if (c === "C") {                                // V45 : balle en charge entendue : C<id>,<|rssi|>,<batterie>
+    const p = l.slice(1).split(",");
+    s.chg.set(p[0], { rssi: -(+p[1]), batt: parseBatt(p[2]), seen: Date.now() });
+    refresh();
+  } else if (c === "O") {
+    gotReply(s);
+  } else if (c === "!") {
+    gotReply(s); s.kick = false;
+    const code = l.slice(1);
+    if (code.startsWith("need4")) {
+      const n = +(code.split(",")[1] || 0);
+      toast(n > 4 ? "J'entends plus de 4 autres balles : éteins celles qui ne jouent pas." : "Il faut 4 autres balles allumées à portée (j'en entends " + n + ").", true);
+    } else toast(ERR[code] || "Refusé : " + code, true);
+  }
+}
+
+// ---------- état affiché ----------
+function hiddenId(s, id) {                              // balle qu'on vient de mettre en bolas et qu'on n'entend plus dans le groupe
+  if (!bolasIds || !bolasIds.includes(id)) return false;
+  const p = s.peers.get(id);
+  return !p || p.seen < bolasSince + 6000;
+}
+function ids(s) { return s && s.me ? [s.me.id].concat([...s.peers.keys()].filter((i) => !hiddenId(s, i)).sort()) : []; }
+function isMe(s, id) { return s && s.me && s.me.id === id; }
+function baseState(s, id) { return isMe(s, id) ? s.me : s.peers.get(id); }
+function shown(s, id) {                                 // ce qu'on affiche : l'état annoncé par la balle, sauf réglage demandé et pas encore confirmé
+  const b = baseState(s, id); if (!b) return null;
+  const o = opt.get(id), now = Date.now();
+  if (o) {
+    if (now > o.until || (b.anim === o.anim && b.pal === o.pal && b.bri === o.bri)) opt.delete(id);
+    else return { anim: o.anim, pal: o.pal, bri: o.bri, solo: isMe(s, id) ? !!(s.me.flags & 1) : b.solo, pend: true };
+  }
+  return { anim: b.anim, pal: b.pal, bri: b.bri, solo: isMe(s, id) ? !!(s.me.flags & 1) : b.solo, pend: false };
+}
+function selected(s) { const all = ids(s); return selAll ? all : all.filter((i) => sel.has(i)); }
+function hexd(n) { return n.toString(16).toUpperCase(); }
+function effTarget() { return "jug"; }
+
+// ---------- réglages : toutes les balles = ordre de groupe ; sinon un réglage par balle ----------
+async function applyChoice(ch, force) {
+  if (force === "bol") {                          // les 2 bolas, via la balle connectée aux bolas
+    const s = bolS(); if (!s || inGame(s)) return;
+    if (ch.anim != null) { s.me.anim = ch.anim; await send(s, "A" + hexd(ch.anim)); }
+    if (ch.pal != null) { s.me.pal = ch.pal; await send(s, "P" + ch.pal); }
+    if (ch.bri != null) { s.me.bri = ch.bri; await send(s, "L" + ch.bri); }
+    refresh(true); return;
+  }
+  const s = jugS(); if (!s || inGame(s)) return;
+  const all = ids(s), tg = selected(s);
+  if (!tg.length) { toast("Choisis au moins une balle.", true); return; }
+  const until = Date.now() + 3500;
+  if (tg.length === all.length) {                       // groupe : d'abord remettre dans le groupe les balles détachées
+    for (const id of all) {
+      const st = shown(s, id);
+      if (st && st.solo) { wantJoin.set(id, { s, at: Date.now(), tries: 0 }); await send(s, isMe(s, id) ? "J" : "J" + id); }
+    }
+    if (ch.anim != null) { for (const id of all) opt.set(id, { anim: ch.anim, pal: 0, bri: shown(s, id).bri, until }); await send(s, "A" + hexd(ch.anim)); }
+    if (ch.pal != null) { for (const id of all) { const s0 = opt.get(id) || shown(s, id); opt.set(id, { anim: s0.anim, pal: ch.pal, bri: s0.bri, until }); } await send(s, "P" + ch.pal); }
+    if (ch.bri != null) { for (const id of all) { const s0 = opt.get(id) || shown(s, id); opt.set(id, { anim: s0.anim, pal: s0.pal, bri: ch.bri, until }); } await send(s, "L" + ch.bri); }
+  } else {                                              // balles choisies : un réglage chacune (elles se détachent du groupe)
+    for (const id of tg) {
+      const s0 = shown(s, id); if (!s0) continue;
+      const w = { anim: ch.anim != null ? ch.anim : s0.anim, pal: ch.pal != null ? ch.pal : s0.pal, bri: ch.bri != null ? ch.bri : s0.bri };
+      opt.set(id, { ...w, until });
+      want.set(id, { ...w, s, at: Date.now(), tries: 0 });
+      await send(s, "X" + id + hexd(w.anim) + w.pal + w.bri);
+    }
+  }
+  refresh(true);
+}
+setInterval(() => {                                     // vérification : la balle a-t-elle suivi ? sinon on redemande (2 fois au plus)
+  const now = Date.now();
+  for (const [id, w] of [...want]) {
+    const s = w.s, b = s && s.connected ? baseState(s, id) : null;
+    if (!b) { want.delete(id); continue; }
+    if (b.anim === w.anim && b.pal === w.pal && b.bri === w.bri) { want.delete(id); continue; }
+    if (now - w.at > 3000) {
+      if (w.tries >= 2) { want.delete(id); opt.delete(id); toast("La balle " + id + " n'a pas suivi.", true); }
+      else { w.tries++; w.at = now; send(s, "X" + id + hexd(w.anim) + w.pal + w.bri); }
+    }
+  }
+  for (const [id, j] of [...wantJoin]) {
+    const s = j.s, b = s && s.connected ? baseState(s, id) : null;
+    const solo = b ? (isMe(s, id) ? !!(s.me.flags & 1) : b.solo) : false;
+    if (!b || !solo) { wantJoin.delete(id); continue; }
+    if (now - j.at > 3000) {
+      if (j.tries >= 2) wantJoin.delete(id);
+      else { j.tries++; j.at = now; send(s, isMe(s, id) ? "J" : "J" + id); }
+    }
+  }
+}, 1000);
+
+// ---------- vue bolas : 2 balles qui tournent, aux couleurs de l'animation en cours ----------
+const BTRI = [                                          // tricolore : 3 couleurs par gamme (secteur 0 = côté gauche, 1 = en bas, 2 = côté droit), comme dans le croquis
+  [[0, 60, 255], [255, 255, 255], [255, 0, 0]], [[255, 0, 0], [255, 200, 0], [255, 80, 0]], [[20, 255, 40], [200, 255, 0], [0, 230, 170]],
+  [[10, 40, 255], [150, 240, 255], [140, 0, 255]], [[150, 0, 255], [255, 150, 230], [255, 0, 130]]
+];
+const STROBE = [[0, 360], [-10, 70], [80, 100], [170, 110], [255, 100]];   // arc-en-ciel bolas : teinte de départ et étendue par gamme
+const BOLAS_BK = [0.45, 0.72, 1.0];
+function bolasColor(st, psi, t, seed) {                 // psi : angle de la balle (0 = en bas) ; renvoie { c, a }
+  const pal = PD[st.pal] ? st.pal : 0, pd = PD[pal];
+  const deg = ((psi * 180 / Math.PI + 540) % 360) - 180;
+  if (st.anim === 0) { const sec = deg >= -60 && deg < 60 ? 1 : deg >= 60 ? 2 : 0; return { c: BTRI[pal][sec], a: 1 }; }
+  if (st.anim === 1) { const heat = 0.5 + 0.4 * noise(t * 7 + seed) + 0.1 * Math.sin(t * 19 + seed); return { c: flameColor(pd.flame, heat), a: 1 }; }
+  const u = (((psi / (2 * Math.PI)) % 1) + 1) % 1, N = 24, pos = u * N, idx = Math.floor(pos), frac = pos - idx;
+  if (frac >= 0.5) return { c: [255, 255, 255], a: 0.06 };
+  const uq = (idx + 0.5) / N, lo = STROBE[pal][0], sp = STROBE[pal][1], tt = sp >= 359 ? uq : 1 - Math.abs(2 * uq - 1);
+  return { c: hsv(lo + sp * tt, 1, 1), a: 1 };
+}
+function drawBolas(cv, st, t) {
+  const g = cv.getContext("2d"), W = cv.width, H = cv.height, cx = W / 2, cy = H * 0.5, R = H * 0.36, br = H * 0.085;
+  const k = BOLAS_BK[st.bri] != null ? BOLAS_BK[st.bri] : 0.7;
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = "rgba(255,255,255,.07)"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
+  const w = 4.2, dir = 1;                               // vitesse de rotation de l'aperçu (rad/s)
+  for (let b = 0; b < 2; b++) {
+    const psi0 = dir * w * t + b * Math.PI, seed = b * 13;
+    for (let j = 16; j >= 0; j--) {                     // traînée : les couleurs qu'on voit sur l'orbite
+      const psi = psi0 - dir * j * 0.075, bc = bolasColor(st, psi, t - j * 0.012, seed);
+      const x = cx + R * Math.sin(psi), y = cy + R * Math.cos(psi), r = br * (1 - j * 0.035);
+      g.fillStyle = rgb(bc.c, (1 - j / 17) * 0.55 * k * bc.a); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    }
+  }
+  g.strokeStyle = "rgba(220,225,240,.55)"; g.lineWidth = 2.5;
+  for (let b = 0; b < 2; b++) {                         // fils : de la main à chaque balle
+    const psi = w * t + b * Math.PI; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + R * Math.sin(psi), cy + R * Math.cos(psi)); g.stroke();
+  }
+  g.fillStyle = "#cfd6e6"; g.beginPath(); g.arc(cx, cy, br * 0.45, 0, 7); g.fill();       // la main
+  for (let b = 0; b < 2; b++) {
+    const psi = w * t + b * Math.PI, bc = bolasColor(st, psi, t, b * 13), x = cx + R * Math.sin(psi), y = cy + R * Math.cos(psi), a = Math.max(0.2, k * bc.a);
+    const gl = g.createRadialGradient(x, y, br * 0.4, x, y, br * 2.4); gl.addColorStop(0, rgb(bc.c, 0.5 * a)); gl.addColorStop(1, rgb(bc.c, 0));
+    g.fillStyle = gl; g.beginPath(); g.arc(x, y, br * 2.4, 0, 7); g.fill();
+    const body = g.createRadialGradient(x - br * 0.3, y - br * 0.35, br * 0.1, x, y, br);
+    body.addColorStop(0, rgb(mix(bc.c, [255, 255, 255], 0.45), a)); body.addColorStop(0.55, rgb(bc.c, a)); body.addColorStop(1, rgb(mix(bc.c, [0, 0, 0], 0.45), a));
+    g.fillStyle = body; g.beginPath(); g.arc(x, y, br, 0, 7); g.fill();
+    g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, br, 0, 7); g.stroke();
+  }
+}
+
+// ---------- une balle ne suit pas ? (balle « seule » ou « décalée ») ----------
+const diffSince = new Map();
+function stKey(b) { return b.anim + "/" + b.pal + "/" + b.bri; }
+function groupInfo(s) {                                  // { off: balles décalées depuis plus de 4 s, solo: balles détachées, ref: réglage de la majorité }
+  const now = Date.now(), res = { off: [], solo: [], ref: null };
+  const rows = ids(s).map((id) => ({ id, b: baseState(s, id), pr: s.peers.get(id), me: isMe(s, id) })).filter((x) => x.b && !(x.pr && now - x.pr.seen > 4500));
+  const isSolo = (x) => x.me ? !!(s.me.flags & 1) : !!(x.pr && x.pr.solo);
+  for (const x of rows) if (isSolo(x)) res.solo.push(x.id);
+  const grp = rows.filter((x) => !isSolo(x));
+  const cnt = new Map(); for (const x of grp) cnt.set(stKey(x.b), (cnt.get(stKey(x.b)) || 0) + 1);
+  let best = null, bn = 0; for (const [k, n] of cnt) if (n > bn) { best = k; bn = n; }
+  if (grp.length >= 3 && bn > grp.length / 2) {
+    const ref = grp.find((x) => stKey(x.b) === best).b; res.ref = { anim: ref.anim, pal: ref.pal, bri: ref.bri };
+    for (const x of grp) {
+      if (stKey(x.b) === best) { diffSince.delete(x.id); continue; }
+      if (!diffSince.has(x.id)) diffSince.set(x.id, now);
+      if (now - diffSince.get(x.id) > 4000 && !opt.has(x.id) && !want.has(x.id)) res.off.push(x.id);
+    }
+  } else diffSince.clear();
+  return res;
+}
+async function resync() {                               // tout le monde dans le groupe, avec le réglage de la majorité
+  const s = jugS(); if (!s || inGame(s)) return;
+  const gi = groupInfo(s), all = ids(s), ref = gi.ref || { anim: s.me.anim, pal: s.me.pal, bri: s.me.bri };
+  const until = Date.now() + 3500;
+  for (const id of all) {
+    const st = shown(s, id);
+    if (st && st.solo) { wantJoin.set(id, { s, at: Date.now(), tries: 0 }); await send(s, isMe(s, id) ? "J" : "J" + id); }
+  }
+  for (const id of all) opt.set(id, { ...ref, until });
+  await send(s, "A" + hexd(ref.anim)); await send(s, "P" + ref.pal); await send(s, "L" + ref.bri);
+  diffSince.clear(); toast("Resynchronisation envoyée"); refresh(true);
+}
+
+// ---------- tuiles de jonglage (créées une fois, mises à jour sur place : aucune reconstruction, donc aucun appui perdu) ----------
+const tiles = new Map();                                // id -> { el, cv, nm, sub, bd }
+let tilesOwner = null;
+function bars(rssi) { const n = rssi > -60 ? 4 : rssi > -70 ? 3 : rssi > -80 ? 2 : 1; let h = ""; for (let i = 1; i <= 4; i++) h += '<i class="' + (i <= n ? "f" : "") + '" style="height:' + (3 + i * 2.5) + 'px"></i>'; return '<span class="bars">' + h + "</span>"; }
+function toggleSel(id) {
+  const s = jugS();
+  if (!s || inGame(s)) return;
+  if (selAll) { selAll = false; sel.clear(); sel.add(id); }
+  else { if (sel.has(id)) sel.delete(id); else sel.add(id); if (sel.size === 0 || sel.size >= ids(s).length) { selAll = true; sel.clear(); } }
+  refresh(true);
+}
+function makeTile(id) {
+  const el = document.createElement("div"); el.className = "tile";
+  el.innerHTML = '<canvas width="168" height="168"></canvas><div class="tn"></div><div class="bt"></div><div class="ts"></div><div class="tb"></div>';
+  el.onclick = () => toggleSel(id);
+  el.ondblclick = (e) => e.preventDefault();
+  const t = { el, cv: el.querySelector("canvas"), nm: el.querySelector(".tn"), bt: el.querySelector(".bt"), sub: el.querySelector(".ts"), bd: el.querySelector(".tb"), off: (hash(id) % 2400) / 1000, last: "" };
+  $("tiles").appendChild(el); tiles.set(id, t); return t;
+}
+
+// V45 : les balles sont posées sur une parabole fixe (comme sur la page d'accueil) : on voit bien les animations
+function layoutArc(list) {
+  const n = list.length;
+  list.forEach((id, k) => {
+    const u = n === 1 ? 0.5 : k / (n - 1);
+    const x = 100 * (0.14 + 0.72 * u), y = 76 - 52 * 4 * u * (1 - u);
+    const el = tiles.get(id).el; el.style.left = x.toFixed(1) + "%"; el.style.top = y.toFixed(1) + "%";
+  });
+}
+// V45 : balles en charge (connecté à une balle en charge, ou balles en charge entendues par une balle de jonglage)
+let lastChg = "";
+function renderChg(C, J) {
+  const rows = [];
+  const add = (id, b, me) => rows.push({ id, b, me });
+  if (C) { add(C.me.id, C.me.batt, true); for (const [id, v] of C.chg) add(id, v.batt, false); }
+  else if (J) for (const [id, v] of J.chg) add(id, v.batt, false);
+  rows.sort((a, b) => (a.me ? -1 : b.me ? 1 : a.id < b.id ? -1 : 1));
+  let anyFull = false, h = "";
+  for (const r of rows) {
+    const b = r.b || { unk: true, pct: 0, usb: true }, full = b.usb && !b.unk && b.pct >= 100;
+    if (full) anyFull = true;
+    const cls = b.pct <= 20 ? "low" : b.pct <= 45 ? "mid" : "";
+    const tx = b.unk ? "niveau inconnu" : full ? "<b>pleine</b> · tu peux la débrancher" : "<b>" + b.pct + " %</b> · en charge";
+    h += '<div class="chgrow' + (full ? " full" : "") + '"><span class="nm">' + (r.me ? '<span class="me"></span>' : "") + r.id + '</span><span class="bat ' + cls + '"><i style="width:' + (b.unk ? 0 : Math.max(4, b.pct)) + '%"></i></span><span class="tx">' + tx + "</span></div>";
+  }
+  const note = C ? "Niveau indicatif pendant la charge ; « pleine » : le chargeur a terminé, tu peux débrancher. Pas de réglage possible en charge." : "";
+  const sig = h + "|" + note + "|" + (C ? 1 : 0);
+  if (sig !== lastChg) { lastChg = sig; $("chgList").innerHTML = h; $("chgNote").textContent = note; $("chgTitle").textContent = C ? "Balles en charge" : "Balles en charge à proximité"; }
+  $("cChg").classList.toggle("hide", rows.length === 0);
+}
+
+// ---------- connexions affichées ----------
+let lastSess = "";
+function renderSessions() {
+  const rows = sessions.map((s) => {
+    const kind = !s.me ? "…" : s.bolas ? "Bolas" : isChg(s) ? "En charge" : "Jonglage";
+    const st = s.connected ? "ok" : "wait";
+    return '<div class="cpill"><i class="dot ' + st + '"></i><span><b>' + kind + "</b> " + s.name.replace(/^Balle-/, "") + '</span><button class="x" data-d="' + sessions.indexOf(s) + '" aria-label="Déconnecter">✕</button></div>';
+  }).join("");
+  if (rows !== lastSess) { lastSess = rows; $("sessList").innerHTML = rows; }
+  const j = jugS(), b = bolS(), idle = !sessions.some((s) => s.connected), pending = idle && sessions.length > 0;
+  document.body.classList.toggle("idle", idle);
+  $("cConn").classList.toggle("hide", idle);
+  $("bConnectHero").disabled = pending; $("megaTxt").textContent = pending ? "Connexion…" : "Se connecter";
+  $("bConnect").classList.toggle("hide", !(b && !j));
+  $("bConnect").textContent = "Connecter le jonglage";
+  $("bConnectBol").classList.add("hide");
+}
+$("sessList").onclick = (ev) => {
+  const b = ev.target.closest("button[data-d]"); if (!b) return;
+  const s = sessions[+b.dataset.d]; if (!s) return;
+  s.userDisc = true; if (s.dev && s.dev.gatt && s.dev.gatt.connected) s.dev.gatt.disconnect(); else { dropSession(s); renderSessions(); refresh(true); }
+};
+
+// ---------- affichage ----------
+let lastUi = "", bolRef = null;
+function setBtns(el, list, cur, disabled, mk) {
+  const sig = list.join("|");
+  if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.innerHTML = ""; list.forEach((n, i) => el.appendChild(mk(n, i))); }
+  [...el.children].forEach((b, i) => { b.classList.toggle("on", i === cur); b.disabled = disabled; });
+}
+function refresh(force) {
+  const now = Date.now();
+  for (const s of sessions) for (const [id, v] of [...s.peers]) if (now - v.seen > 9000) { s.peers.delete(id); sel.delete(id); want.delete(id); wantJoin.delete(id); opt.delete(id); }
+  // deux connexions du même groupe (une balle des bolas qui revient au jonglage) : on garde la plus ancienne
+  const js = sessions.filter((s) => s.connected && s.me && !s.bolas);
+  if (js.length > 1) { const x = js[js.length - 1]; toast("Bolas terminées : cette balle est déconnectée (déjà connecté au jonglage)."); x.userDisc = true; try { x.dev.gatt.disconnect(); } catch (_) {} }
+  for (const s of sessions) for (const [id, v] of [...s.chg]) if (now - v.seen > 9000) s.chg.delete(id);
+  const J = jugS(), B = bolS(), C = chgS();
+  $("ui").classList.toggle("hide", !(J || B || C));
+  renderSessions();
+  if (!(J || B || C)) { renderChg(null, null); return; }
+  const onlyChg = !!C && !J && !B;
+  $("bonus").classList.toggle("hide", onlyChg); $("bOff").classList.toggle("hide", onlyChg);
+  renderChg(C, J);
+  if (tilesOwner !== J) { for (const t of tiles.values()) t.el.remove(); tiles.clear(); tilesOwner = J; sel.clear(); selAll = true; }
+  if (bolasIds && J) for (const id of bolasIds) { const p = J.peers.get(id); if (p && p.seen > bolasSince + 6000) { bolasIds = null; break; } }   // elles sont revenues dans le groupe
+  if (B && B.peers.size) bolasIds = [B.me.id, [...B.peers.keys()][0]];
+  // ----- jonglage -----
+  $("cJug").classList.toggle("hide", !J);
+  if (J) {
+    const all = ids(J), game = inGame(J), soloMe = !!(J.me.flags & 1);
+    if (!selAll) { for (const i of [...sel]) if (!all.includes(i)) sel.delete(i); if (sel.size === 0 || sel.size >= all.length) { selAll = true; sel.clear(); } }
+    for (const id of [...tiles.keys()]) if (!all.includes(id) || (game && !isMe(J, id))) { tiles.get(id).el.remove(); tiles.delete(id); }
+    const gi = game ? { off: [], solo: [] } : groupInfo(J), offIds = gi.off;
+    for (const id of all) {
+      if (game && !isMe(J, id)) continue;
+      const t = tiles.get(id) || makeTile(id), st = shown(J, id), pr = J.peers.get(id);
+      const isSel = selAll || sel.has(id), stale = pr && now - pr.seen > 4500;
+      t.el.classList.toggle("sel", isSel && !game); t.el.classList.toggle("stale", !!stale);
+      t.el.classList.toggle("off", offIds.includes(id));
+      const bat = isMe(J, id) ? J.me.batt : (pr && pr.batt);
+      const key = JSON.stringify([st, game, J.me.flags, pr ? Math.round(pr.rssi / 5) : 0, offIds.includes(id), bat]);
+      t.st = st;
+      if (key !== t.last) {
+        t.last = key;
+        t.nm.innerHTML = (isMe(J, id) ? '<span class="me"></span>' : "") + id;
+        t.bt.innerHTML = game ? "" : battHtml(bat, true);
+        t.bt.className = "bt" + (bat && !bat.unk && bat.pct <= 20 ? " low" : "");
+        t.sub.textContent = game ? (J.me.flags & 16 ? "Simon" : J.me.flags & 8 ? "Réflexe" : "6-7") : (ANIMS[st.anim] || "");
+        let b = "";
+        if (st.solo) b += '<span class="badge solo">seule</span>';
+        if (offIds.includes(id)) b += '<span class="badge off">décalée</span>';
+        if (st.pend) b += '<span class="badge wait">…</span>';
+        t.bd.innerHTML = b;
+      }
+    }
+    const want0 = all.filter((id) => tiles.has(id)), cur = [...$("tiles").children];       // ordre : la balle connectée d'abord, puis par identifiant
+    if (want0.length !== cur.length || want0.some((id, i) => tiles.get(id).el !== cur[i])) for (const id of want0) $("tiles").appendChild(tiles.get(id).el);
+    layoutArc(want0);
+    const total = game ? 1 : all.length;
+    const sp = $("seen"); sp.textContent = total + "/5"; sp.className = "pill" + (total >= 5 || game ? "" : " warn");
+    $("bAll").classList.toggle("on", selAll);
+    const ns = selected(J).length;
+    $("who").textContent = "Réglages pour : " + (selAll ? "toutes les balles" : ns === 1 ? "la balle " + selected(J)[0] : ns + " balles");
+    const box = $("syncBox"), warn = !game && (offIds.length || gi.solo.length);
+    box.classList.toggle("hide", !warn);
+    if (warn) $("syncTxt").textContent = (offIds.length ? offIds.join(", ") + (offIds.length > 1 ? " ne suivent pas." : " ne suit pas.") + " " : "") + (gi.solo.length ? (gi.solo.length > 1 ? "Seules : " : "Seule : ") + gi.solo.join(", ") + "." : "");
+  } else { $("syncBox").classList.add("hide"); }
+  // ----- bolas : le panneau ne s'ouvre que lorsque 2 balles au moins sont en bolas -----
+  const ng = J && inGame(J);
+  const bolasOpen = !!((B && (B.peers.size > 0 || bolasIds)) || (J && bolasIds));
+  $("cBol").classList.toggle("hide", !bolasOpen);
+  $("bolView").classList.toggle("hide", !B);
+  $("bolWait").classList.toggle("hide", !!B || !(J && bolasIds));
+  $("bolStart").classList.toggle("hide", !!B || !J || !!bolasIds);
+  if (B) {
+    const partner = [...B.peers.keys()][0];
+    $("bolTag").textContent = B.me.id + (partner ? " + " + partner : "");
+    $("bolHead").textContent = "Bolas · " + B.me.id + (partner ? " + " + partner : "");
+    $("bolTs").textContent = (partner ? B.me.id + " + " + partner : B.me.id + " : l'autre balle n'est pas entendue");
+    bolRef = B.me;
+  } else {
+    bolRef = null;
+    $("bolTag").textContent = bolasIds ? bolasIds.join(" + ") : "";
+    $("bolHead").textContent = "Bolas · " + (bolasIds ? bolasIds.join(" + ") : "");
+    $("bolWaitTxt").textContent = "Connecte-toi à l'une des 2 balles pour régler le mode, les couleurs et la luminosité.";
+    if (J) {
+      const ns = selected(J).length, ok = ns === 2 && !ng;
+      $("bBolas").disabled = ng;
+      $("bBolas").classList.toggle("dim", !ok);
+      $("bBolas").textContent = ok ? "Lancer les bolas · " + selected(J).join(" + ") : "Bolas";
+    }
+  }
+  // ----- réglages (jonglage) -----
+  const S = J;
+  $("cSet").classList.toggle("hide", !S);
+  if (S) {
+    const game = inGame(S);
+    const list = ANIMS.slice(0, S.me.nAnims);
+    const tg = selected(S).map((i) => shown(S, i)).filter(Boolean);
+    const same = (f) => (tg.length && tg.every((x) => x[f] === tg[0][f])) ? tg[0][f] : -1;
+    const ca = same("anim"), cp = same("pal"), cb = same("bri");
+    setBtns($("anims"), list, ca, game, (n, i) => { const b = document.createElement("button"); b.textContent = n; b.onclick = () => applyChoice({ anim: i }); return b; });
+    setBtns($("pals"), PALS.map((p) => p.n), cp, game, (n, i) => { const b = document.createElement("button"); b.className = "sw"; b.setAttribute("aria-label", n); b.style.background = PALS[i].g; b.onclick = () => applyChoice({ pal: i }); return b; });
+    setBtns($("bris"), BRIS, cb, game, (n, i) => { const b = document.createElement("button"); b.className = "br"; b.setAttribute("aria-label", n); b.style.setProperty("--s", [8, 15, 24][i] + "px"); b.onclick = () => applyChoice({ bri: i }); return b; });
+  }
+  // ----- panneau bolas : mode, couleurs, luminosité (V45) -----
+  {
+    const bdis = !B || inGame(B);
+    $("cBol").classList.toggle("nob", !B);
+    const ba = B ? B.me.anim : -1, bp = B ? B.me.pal : -1, bb = B ? B.me.bri : -1;
+    setBtns($("banims"), ANIMS_BOLAS, ba, bdis, (n, i) => { const b = document.createElement("button"); b.textContent = n; b.onclick = () => applyChoice({ anim: i }, "bol"); return b; });
+    setBtns($("bpals"), PALS.map((p) => p.n), bp, bdis, (n, i) => { const b = document.createElement("button"); b.className = "sw"; b.setAttribute("aria-label", n); b.style.background = PALS[i].g; b.onclick = () => applyChoice({ pal: i }, "bol"); return b; });
+    setBtns($("bbris"), BRIS, bb, bdis, (n, i) => { const b = document.createElement("button"); b.className = "br"; b.setAttribute("aria-label", n); b.style.setProperty("--s", [8, 15, 24][i] + "px"); b.onclick = () => applyChoice({ bri: i }, "bol"); return b; });
+    $("bBolasOff").disabled = !B;
+  }
+  // ----- jeux -----
+  const busyG = !J || inGame(J);
+  $("bM").disabled = busyG; $("bG").disabled = busyG; $("bR").disabled = busyG;
+  // ----- bandeau -----
+  if (J && inGame(J)) banner(J.me.flags & 16 ? "Simon en cours." : J.me.flags & 8 ? "Manche de réflexe en cours." : "Partie de 6-7 en cours.", "info");
+  else if (!sessions.some((s) => s.kick)) banner("");
+}
+setInterval(() => { if (sessions.length) refresh(); }, 1000);   // fait aussi vieillir les balles qu'on n'entend plus
+
+// accueil : cascade de 5 balles lumineuses
+function drawHero(cv, t) {
+  const g = cv.getContext("2d"), W = cv.width, H = cv.height, N = 5, per = 3.0;
+  g.clearRect(0, 0, W, H);
+  const xl = W * 0.27, xr = W * 0.73, y0 = H * 0.80, ya = H * 0.66, R = W * 0.036;
+  g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(W / 2, H * 0.93, W * 0.30, H * 0.035, 0, 0, 7); g.fill();
+  for (let i = 0; i < N; i++) {
+    const u0 = (t / per + i / N) % 1, right = i % 2 === 0;
+    for (let j = 10; j >= 0; j--) {
+      const u = u0 - j * 0.012; if (u < 0) continue;
+      const x = right ? xl + (xr - xl) * u : xr - (xr - xl) * u, y = y0 - Math.sin(Math.PI * u) * ya;
+      const col = hsv((i * 72 + t * 36) % 360, 0.85, 1);
+      if (j > 0) { g.fillStyle = rgb(col, 0.05 + 0.035 * (11 - j)); g.beginPath(); g.arc(x, y, R * (1 - j * 0.05), 0, 7); g.fill(); continue; }
+      const gl = g.createRadialGradient(x, y, R * 0.3, x, y, R * 3.2); gl.addColorStop(0, rgb(col, 0.55)); gl.addColorStop(1, rgb(col, 0));
+      g.fillStyle = gl; g.beginPath(); g.arc(x, y, R * 3.2, 0, 7); g.fill();
+      const body = g.createRadialGradient(x - R * 0.3, y - R * 0.35, R * 0.1, x, y, R);
+      body.addColorStop(0, rgb(mix(col, [255, 255, 255], 0.5))); body.addColorStop(0.55, rgb(col)); body.addColorStop(1, rgb(mix(col, [0, 0, 0], 0.4)));
+      g.fillStyle = body; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill();
+      g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 2; g.beginPath(); g.arc(x, y, R, 0, 7); g.stroke();
+    }
+  }
+}
+
+// boucle d'animation des balles
+let t0 = performance.now(), lastDraw = 0;
+function loop(ts) {
+  if (ts - lastDraw > 33) {
+    lastDraw = ts;
+    const t = (ts - t0) / 1000;
+    if (document.body.classList.contains("idle")) drawHero($("heroCv"), t);
+    if (jugS()) for (const [id, tl] of tiles) if (tl.st) drawBall(tl.cv, tl.st, t, tl.off, true);
+    if (bolRef) drawBolas($("bolCv"), bolRef, t);
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ---------- boutons ----------
+$("bConnect").onclick = () => connectClick("jug");
+$("bConnectHero").onclick = () => connectClick("jug");
+$("bResync").onclick = () => resync();
+$("bConnectBol").onclick = () => connectClick("bol");
+$("bBolasConn").onclick = () => connectClick("bol");
+$("bAll").onclick = () => { selAll = true; sel.clear(); refresh(true); };
+function launchGame(cmd) {
+  const s = jugS(); if (!s || inGame(s)) return;
+  // V45 : la page ne compte plus les balles elle-même (la liste du téléphone est incomplète pendant la connexion) : c'est la balle qui répond « !need4 » s'il en manque
+  s.kick = true; setTimeout(() => { if (s.connected && s.me && !(s.me.flags & 28)) s.kick = false; }, 5000);   // le téléphone est déconnecté par la balle juste après le lancement
+  toast("Lancement…"); send(s, cmd);
+}
+$("bM").onclick = () => launchGame("M");
+$("bG").onclick = () => launchGame("G");
+$("bR").onclick = () => launchGame("R");
+$("bBolas").onclick = () => {
+  const s = jugS(); if (!s) return; const t = selected(s);
+  if (t.length !== 2) { toast("Bolas : touche d'abord 2 balles.", true); return; }
+  if (t.length === 2) { bolasIds = t.slice(); bolasSince = Date.now(); send(s, "B" + t[0] + t[1]); sel.clear(); selAll = true; toast("Mode bolas : ordre envoyé (quelques secondes)"); refresh(true); }
+};
+$("bBolasOff").onclick = () => { const b = bolS(); if (!b) { toast("Connecte-toi d'abord à l'une des 2 balles en bolas.", true); return; } send(b, "E"); bolasIds = null; toast("Retour au jonglage (quelques secondes)"); };
+$("bOff").onclick = () => {
+  const b = $("bOff");
+  if (!offArmed) { offArmed = 1; b.classList.add("arm"); b.textContent = "Confirmer : éteindre tout"; setTimeout(() => { offArmed = 0; b.classList.remove("arm"); b.textContent = "Éteindre toutes les balles"; }, 4000); return; }
+  offArmed = 0; b.classList.remove("arm"); b.textContent = "Éteindre toutes les balles";
+  for (const s of sessions) { s.userDisc = true; send(s, "Z"); }
+  toast("Extinction envoyée");
+};
+
+// ---------- au chargement ----------
+if (!navigator.bluetooth) $("unsupported").classList.remove("hide");
+document.body.classList.add("idle");
+renderSessions();
+// Reconnexion directe aux balles déjà autorisées (si Chrome le permet) : un seul essai par balle connue, sans fenêtre de choix
+(async function auto() {
+  try {
+    if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return;
+    const ds = (await navigator.bluetooth.getDevices()).filter((d) => d.name && d.name.startsWith("Balle"));
+    for (const d of ds) {
+      if (sessions.filter((s) => s.connected).length >= 2) break;
+      const s = new Sess();
+      try {
+        await Promise.race([attach(s, d), new Promise((_, rej) => setTimeout(() => rej(new Error("délai")), 7000))]);
+      } catch (e) { try { d.gatt.disconnect(); } catch (_) {} dropSession(s); renderSessions(); }
+    }
+  } catch (e) { /* pas de reconnexion automatique : le bouton suffit */ }
+})();
+</script>
+</body>
+</html>
